@@ -1,4 +1,4 @@
-# Rising Lands for Windows (beta 7)
+# Rising Lands for Windows (beta 8)
 
 > **Resumo em português.** Cliente Windows sobre o mesmo motor em Rust e a mesma ABI em C (`engine/include`) do app
 > macOS. Este primeiro marco importa o CD brasileiro do jogador (imagem `.BIN`/`.CUE`, `.ISO` ou pasta), roda a
@@ -38,6 +38,8 @@
 > três paradas da IA em listas de grupo que davam a volta.
 > A beta 7 corrige a parada "iagWarAffecteEnnemy cyclic group list without progress" (arqueiros): uma unidade da IA
 > não fica mais em dois grupos ao mesmo tempo, e um grupo da IA não recebe mais unidades de outro jogador.
+> A beta 8 corrige a parada "SacDepot repeated-cell retry continuation": um saco de recursos que não acha lugar no
+> mapa é descartado em vez de travar o jogo.
 > Nenhum dado do jogo vai para o repositório: tudo vem do CD importado na primeira execução.
 
 ## Stack and why

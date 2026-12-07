@@ -882,3 +882,19 @@ Left out, and why:
 No game data is added. Checked in this repository's tree: `cargo fmt --all --check`, `cargo test --release` in
 `engine/` with `RL_CD_ROOT` (127 passed, 11 ignored), `macos/tests/run.sh`, `windows/build.sh test` (mingw x64). In the
 private repository: `validate.sh` (in `workstream.py integrate` for maintenance).
+
+### 2026-12-07 (second): docs only — beta 8 (public test)
+
+Previous synchronisation: public `4f42f9e`. No engine, macOS or Windows source changed since then.
+
+The release `v0.1.0-beta.8` is tagged on the commit that carries this entry. Assets:
+- `RisingLands-macOS-4f42f9e.dmg`: built on the MacBook from `4f42f9e` with `./build-macos.sh`, Developer ID
+  (TF3GU6U7H8), hardened runtime; app notarized (`9d91eb90-…`, Accepted) and stapled, dmg signed, notarized
+  (`0b0c0046-…`, Accepted) and stapled; `stapler validate` and `spctl` accepted (Notarized Developer ID), SHA-256
+  `f6a76af1adaef0701493809460dc18313695e9b6df111714e266c886c4471e2a`.
+- `RisingLands-windows-x86_64.exe` (+ `.sha256`): public CI run 47931869168 (job `mingw-x64`) from `4f42f9e`,
+  SHA-256 `c78b5d6a3af948c16f2d4a08240079402d9f1cdccc761cfa9af42d61dc0a840a`.
+
+Docs (`README.md`, `README.en.md`, `docs/ROADMAP.md`, `windows/README.md`, `docs/WINDOWS_CLIENT.md`): beta 8 is the
+current release; the SacDepot fix (a sack with no room is dropped) is in it. The release notes name the open player
+report of a blue archer attacking a blue archer (not reproduced).
