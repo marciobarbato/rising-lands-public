@@ -129,7 +129,15 @@ pub(crate) fn deposit(m: &mut MemoriaJogo, mut cell: u16, resource: u8) -> Resul
         let seed = m.d(0x497164)?;
         let (found, retry_can_select) = find_info(m, cell, wanted)?;
         if found == cell && (!retry_can_select || seed == m.d(0x497164)?) {
-            return stop("SacDepot repeated-cell retry continuation", 0x476064);
+            // Port deviation (2026-12-05): the original jumps back to 0x476064
+            // with the same cell and nothing changed, so it loops forever (the
+            // game freezes). Reached when the overflow search finds no room at
+            // all: typically the 0xffff sentinel, whose corner cell 0xffff and
+            // rings are already full after many earlier misses, or a matching
+            // sack above 31. The sack is dropped instead; the RNG draws and
+            // grid writes before this point are the original's. Player report,
+            // 2026-11-26, CalculGame frame 346,382.
+            return Ok(());
         }
         // SacDepot itself does not reject ffff: it accesses that mapped grid
         // cell on the next loop. The caller below has a different sentinel test.
@@ -265,11 +273,103 @@ pub(crate) fn drop_all(m: &mut MemoriaJogo, member: u16) -> Result<()> {
         if m.w(bag)? == count && (!retry_can_select || seed == m.d(0x497164)?) {
             // Native death loops back to443dfc. If no eligible cell existed in
             // any ring (or the initial accepted cell was the ffff sentinel),
-            // the loop cannot remove this item. Keep its exact first-call
-            // prefix/RNG as an addressed noncompletion. Ordinal misses with
-            // eligible candidates retry normally, consuming the native draws.
+            // the loop cannot remove this item. Ordinal misses with eligible
+            // candidates retry normally, consuming the native draws.
+            //
+            // Port deviation (2026-12-05): for a resource item (tag 2) the
+            // original loops forever (the game freezes); the item is removed
+            // from the bag and its sack is dropped, as SacDepot does above.
+            // Other tags keep the addressed stop.
+            if m.b(bag + 0x42)? == 2 {
+                remove_index(m, bag, 0)?;
+                continue;
+            }
             return stop("Death cargo no-removal retry continuation", 0x443dfc);
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const OBJECTS: u32 = 0x0100_0000;
+    const QUANTITIES: u32 = 0x0101_0000;
+    const UNITS: u32 = 0x0200_0000;
+    const SEED: u32 = 0x497164;
+
+    /// Every grid cell blocked by a foreign object (0xff), so no ring around any
+    /// cell can take a sack.
+    fn blocked_world() -> MemoriaJogo {
+        let mut m = MemoriaJogo::from_blocks([
+            (0x494000, vec![0; 0x9c000]),
+            (OBJECTS, vec![0xff; 65536]),
+            (QUANTITIES, vec![0; 65536]),
+            (UNITS, vec![0; 800 * 276]),
+        ])
+        .unwrap();
+        m.set_u32(0x507d74, OBJECTS).unwrap();
+        m.set_u32(0x507dac, QUANTITIES).unwrap();
+        m.set_u32(0x4e19a0, UNITS).unwrap();
+        m.set_u32(SEED, 12345).unwrap();
+        m
+    }
+    fn sack(m: &mut MemoriaJogo, cell: u16, wanted: u8, quantity: u8) {
+        m.set_u8(OBJECTS + u32::from(cell), wanted).unwrap();
+        m.set_u8(QUANTITIES + u32::from(cell), quantity).unwrap();
+    }
+
+    #[test]
+    fn deposit_without_room_drops_the_sack() {
+        // A full sack at the cell and at the 0xffff corner, nothing free around
+        // either: the original loops forever at 0x476064.
+        let mut m = blocked_world();
+        sack(&mut m, 0x2020, 0x42, 31);
+        sack(&mut m, 0xffff, 0x42, 31);
+        deposit(&mut m, 0x2020, 0).unwrap();
+        assert_eq!(m.u8(QUANTITIES + 0x2020).unwrap(), 31);
+        assert_eq!(m.u8(QUANTITIES + 0xffff).unwrap(), 31);
+        assert_ne!(
+            m.u32(SEED).unwrap(),
+            12345,
+            "the native ring draws are kept"
+        );
+    }
+
+    #[test]
+    fn deposit_on_an_overfull_sack_drops_the_sack() {
+        // A matching sack above 31 accepts itself in the search without a draw.
+        let mut m = blocked_world();
+        sack(&mut m, 0x2020, 0x43, 40);
+        deposit(&mut m, 0x2020, 1).unwrap();
+        assert_eq!(m.u8(QUANTITIES + 0x2020).unwrap(), 40);
+        assert_eq!(m.u32(SEED).unwrap(), 12345);
+    }
+
+    #[test]
+    fn deposit_with_room_is_unchanged() {
+        let mut m = blocked_world();
+        m.set_u8(OBJECTS + 0x2020, 0).unwrap();
+        deposit(&mut m, 0x2020, 2).unwrap();
+        assert_eq!(m.u8(OBJECTS + 0x2020).unwrap(), 0x44);
+        assert_eq!(m.u8(QUANTITIES + 0x2020).unwrap(), 1);
+    }
+
+    #[test]
+    fn death_cargo_without_room_discards_resources() {
+        let mut m = blocked_world();
+        let r = UNITS + 276 * 7;
+        m.set_u16(r + 8, 0x2020).unwrap();
+        let bag = r + 10;
+        for (field, value) in [(0, 2), (2, 2), (0x66, 2), (6, 0), (8, 1)] {
+            m.set_u16(bag + field, value).unwrap();
+        }
+        m.set_u8(bag + 0x42, 2).unwrap();
+        m.set_u8(bag + 0x43, 2).unwrap();
+        drop_all(&mut m, 7).unwrap();
+        assert_eq!(m.u16(bag).unwrap(), 0);
+        assert_eq!(m.u16(bag + 0x66).unwrap(), 0);
+        assert_eq!(m.u8(OBJECTS + 0x2020).unwrap(), 0xff);
+    }
 }

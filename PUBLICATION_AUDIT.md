@@ -859,3 +859,26 @@ Docs (`README.md`, `README.en.md`, `docs/ROADMAP.md`, `windows/README.md`, `docs
 current release; the fix for an AI unit linked into two groups (the beta 6 archer stop), group ownership and wild
 group numbers are in it. The release notes name the open `AffGame` stop (an AI cave under construction on screen,
 seen by the private bot after about two hours of play).
+
+### 2026-12-07 (first): private `main` `b924e2bb` — a sack with no room is dropped instead of stopping
+
+Previous synchronisation: public `e7ff0e5` (engine source identical to `dbc03787`).
+
+Copied (path-mapped: `motor/` → `engine/`):
+
+| Private change | Public files |
+|---|---|
+| `75b6de8b` Player report (public beta 7): "SacDepot repeated-cell retry continuation" at 0x476064, CalculGame frame 346,382, while destroying green caves. The original SacDepot 0x47605d loops forever when its overflow search finds no cell (a full corner 0xffff after many misses, or a matching sack above 31); large sack dumps from a theft credit or a destroyed cave get there. The sack is now dropped and SacDepot returns; RNG draws and grid writes before that point are the original's. Death cargo 0x443dfc likewise discards a resource (tag 2) that finds no cell; other tags keep the stop. This deviates from the original, which would freeze | `engine/crates/rl-core/src/chain_cargo.rs` (unit tests `deposit_without_room_drops_the_sack`, `deposit_on_an_overfull_sack_drops_the_sack`, `deposit_with_room_is_unchanged`, `death_cargo_without_room_discards_resources`) |
+
+Already public: `e4812117` (Windows `synchronization` link line, public `3a06da0`).
+
+Left out, and why:
+
+| Left out | Reason |
+|---|---|
+| `motor/testes/cargo_differential.py` (marks these rows as a port deviation) | Private differential tool (section 2) |
+| `motor/HANDOFF.md` | Internal notes (section 2) |
+
+No game data is added. Checked in this repository's tree: `cargo fmt --all --check`, `cargo test --release` in
+`engine/` with `RL_CD_ROOT` (127 passed, 11 ignored), `macos/tests/run.sh`, `windows/build.sh test` (mingw x64). In the
+private repository: `validate.sh` (in `workstream.py integrate` for maintenance).
