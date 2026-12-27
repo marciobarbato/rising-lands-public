@@ -962,3 +962,18 @@ No game data is added. Checked in this repository's tree: `cargo fmt --all --che
 in `engine/` with `RL_CD_ROOT` (132 passed, 11 ignored), `macos/tests/run.sh`, `windows/build.sh test` (mingw x64).
 In the private repository: `validate.sh` (in `workstream.py integrate` for maintenance), and forced thefts on a real
 mission 5 save, one per branch the victim could be researching: two of four ended silently before, none now.
+
+### 2026-12-27 (fourth): docs only — beta 10 (public test)
+
+Previous synchronisation: public `e0daee1`. No engine, macOS or Windows source changed since then.
+
+The release `v0.1.0-beta.10` is tagged on the commit that carries this entry. Assets:
+- `RisingLands-macOS-e0daee1.dmg`: built on the MacBook from `e0daee1` with `./build-macos.sh`, Developer ID
+  (TF3GU6U7H8), hardened runtime; app notarized (`fba2a7f3-…`, Accepted) and stapled, dmg signed, notarized
+  (`fcbca957-…`, Accepted) and stapled; `stapler validate` and `spctl` accepted (Notarized Developer ID), SHA-256
+  `cb9b6d9a6fb5f15fb97a442d8402bf256271cc34d829ad68c1f267b1a59b55b5`.
+- `RisingLands-windows-x86_64.exe` (+ `.sha256`): public CI run 52187170553 (job `mingw-x64`) from `e0daee1`,
+  SHA-256 `e3916a9bf5cda330a7b75dff1054d02ae46955e040f761a897c4f16db619d9d6`.
+
+Docs (`README.md`, `README.en.md`, `docs/ROADMAP.md`, `windows/README.md`, `docs/WINDOWS_CLIENT.md`): beta 10 is the
+current release; the technology theft rule change is in it, named as a deliberate difference from the original.

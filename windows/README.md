@@ -1,4 +1,4 @@
-# Rising Lands for Windows (beta 9)
+# Rising Lands for Windows (beta 10)
 
 > **Resumo em português.** Cliente Windows sobre o mesmo motor em Rust e a mesma ABI em C (`engine/include`) do app
 > macOS. Este primeiro marco importa o CD brasileiro do jogador (imagem `.BIN`/`.CUE`, `.ISO` ou pasta), roda a
@@ -38,6 +38,8 @@
 > três paradas da IA em listas de grupo que davam a volta.
 > A beta 7 corrige a parada "iagWarAffecteEnnemy cyclic group list without progress" (arqueiros): uma unidade da IA
 > não fica mais em dois grupos ao mesmo tempo, e um grupo da IA não recebe mais unidades de outro jogador.
+> A beta 10 muda o roubo de tecnologia: vale em qualquer ramo em que o inimigo esteja à frente, e o jogo avisa quando
+> não há nada para roubar.
 > A beta 9 entrega a tecla E ao jogo (as unidades selecionadas vão comer) e corrige a parada "AffInfoSelection … unit
 > health outside captured" depois do conserto no heliporto.
 > A beta 8 corrige a parada "SacDepot repeated-cell retry continuation": um saco de recursos que não acha lugar no
