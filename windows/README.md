@@ -1,4 +1,4 @@
-# Rising Lands for Windows (beta 8)
+# Rising Lands for Windows (beta 9)
 
 > **Resumo em português.** Cliente Windows sobre o mesmo motor em Rust e a mesma ABI em C (`engine/include`) do app
 > macOS. Este primeiro marco importa o CD brasileiro do jogador (imagem `.BIN`/`.CUE`, `.ISO` ou pasta), roda a
@@ -38,6 +38,8 @@
 > três paradas da IA em listas de grupo que davam a volta.
 > A beta 7 corrige a parada "iagWarAffecteEnnemy cyclic group list without progress" (arqueiros): uma unidade da IA
 > não fica mais em dois grupos ao mesmo tempo, e um grupo da IA não recebe mais unidades de outro jogador.
+> A beta 9 entrega a tecla E ao jogo (as unidades selecionadas vão comer) e corrige a parada "AffInfoSelection … unit
+> health outside captured" depois do conserto no heliporto.
 > A beta 8 corrige a parada "SacDepot repeated-cell retry continuation": um saco de recursos que não acha lugar no
 > mapa é descartado em vez de travar o jogo.
 > Nenhum dado do jogo vai para o repositório: tudo vem do CD importado na primeira execução.
@@ -427,5 +429,5 @@ then resumes through `rl_shell_resume`; the save list slots are the exact origin
 - Position names only for 1–5 in the Jogo menu (6–10 through the original lists and the saved-games manager), as on
   macOS.
 - A D3D11 presenter. ARM64 builds (x86-64 only since 2026-11-14).
-- Nobody has played a build on a real Windows PC yet (call for testers #10), sound and movies included; CI covers builds, unit tests
+- Only one player has reported playing on Windows so far (the campaign up to mission 12; call for testers #10); CI covers builds, unit tests
   and the smokes above, not a played game.

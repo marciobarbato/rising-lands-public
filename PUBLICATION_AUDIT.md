@@ -922,3 +922,21 @@ No game data is added. Checked in this repository's tree: `cargo fmt --all --che
 private repository: `validate.sh` (in `workstream.py integrate` for each front), the driver parity (`parity.sh`: play,
 menus and saves identical on both hosts), and a run of the real MONDE01 on both drivers: a hungry selected unit goes to
 eat on E, and units at health 102 gave the reported stop before the fix and none after it.
+
+### 2026-12-27 (second): docs only — beta 9 (public test)
+
+Previous synchronisation: public `cada8bd`. No engine, macOS or Windows source changed since then. The private commit
+`5ce74aa7` (the same fix's test table and native proof under `motor/testes/` and `motor/validation/`) is left out
+(section 2).
+
+The release `v0.1.0-beta.9` is tagged on the commit that carries this entry. Assets:
+- `RisingLands-macOS-cada8bd.dmg`: built on the MacBook from `cada8bd` with `./build-macos.sh`, Developer ID
+  (TF3GU6U7H8), hardened runtime; app notarized (`67c246fd-…`, Accepted) and stapled, dmg signed, notarized
+  (`e39a36e1-…`, Accepted) and stapled; `stapler validate` and `spctl` accepted (Notarized Developer ID), SHA-256
+  `91b6e065b0d558d862d6701da0012d4a9a4cebfadbf940f5ba80495512648863`.
+- `RisingLands-windows-x86_64.exe` (+ `.sha256`): public CI run 52107255566 (job `mingw-x64`) from `cada8bd`,
+  SHA-256 `b056d4a54802077c92b3e5e7930e930238b24a318282a7e97555cf33ff3648d6`.
+
+Docs (`README.md`, `README.en.md`, `docs/ROADMAP.md`, `windows/README.md`, `docs/WINDOWS_CLIENT.md`): beta 9 is the
+current release; the E key (feed the units) and the health-bar stop fix are in it. They now say that one player has
+reported playing on Windows, up to mission 12.

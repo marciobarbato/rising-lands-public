@@ -12,7 +12,7 @@
 > carrega no mesmo formato do macOS e tem a tela de Opções, com paridade quadro a quadro com o macOS. Desde a #7 também
 > tem os caminhos melhores, os atalhos modernos (N duas vezes, Home, ponto, vírgula, H) e a janela de configurar
 > teclas, com os mesmos padrões do macOS (atalhos modernos ligados, caminhos melhores desligados). A pré-alfa 4,
-> publicada também como beta 1 (a versão atual é a beta 8, teste público, um único `RisingLands-windows-x86_64.exe` em
+> publicada também como beta 1 (a versão atual é a beta 9, teste público, um único `RisingLands-windows-x86_64.exe` em
 > [Releases](https://github.com/marciobarbato/rising-lands-public/releases)), traz os efeitos sonoros com o menu Áudio,
 > a música do CD (lida do `.BIN` do próprio jogador), as figuras de evento (FLC) e os filmes (#4); as bandeiras da fila
 > de ordens sobre o mapa; o menu "Jogo" do macOS (substitui "Partida"), com Importar o CD novamente… (quem vem das
@@ -33,7 +33,7 @@ self-contained `RisingLands.exe` that imports only system DLLs. It builds with m
 macOS/Linux) and with MSVC, **x86-64 only** (decision of 2026-11-14; pre-alphas 1–3 also shipped an MSVC ARM64 build;
 Windows on ARM may run the x64 build under its own emulation, unsupported). `.github/workflows/windows-client.yml`
 builds both, runs the unit tests and the smokes of the `.exe` without game data (`windows/ci/smoke.sh`) and uploads
-each `.exe` with its SHA-256. **Nobody has played it on a real Windows PC yet**: CI has no game data, and the parity
+each `.exe` with its SHA-256. **One player has reported playing it on Windows so far** (the campaign up to mission 12): CI has no game data, and the parity
 checks run on macOS. Testing on Windows is left to the community (#6).
 
 | Part | macOS reference | Windows |
