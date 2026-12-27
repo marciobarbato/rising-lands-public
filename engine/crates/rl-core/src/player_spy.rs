@@ -7,7 +7,10 @@ use crate::{FrameRegisters, MemoriaJogo, Result};
 
 const LOCAL: u32 = 0x508041;
 const CHANCE: u32 = 0x4e19bc;
-const RESEARCH: u32 = 0x5080f4;
+/// Port text in the original's encoding (Latin-1); `*` starts the second line.
+/// EVENTS.INI has no message for a theft that finds nothing.
+const NOTHING_TO_STEAL: &[u8] =
+    b"Nosso LADR\xc3O n\xe3o achou nenhuma tecnologia nova...*Nesse cl\xe3 n\xe3o h\xe1 mais nada para aprender!";
 
 /// The selection list is reread on every iteration, as the native loop does.
 fn selected(m: &MemoriaJogo, p: u32, i: u32) -> Result<Option<u32>> {
@@ -189,15 +192,18 @@ pub fn state23(m: &mut MemoriaJogo, u: u16) -> Result<()> {
         }
     } else {
         crate::frame_economy::call(m, "MAJSympathie", &[owner, thief, 4])?;
-        let branch = m.b(RESEARCH + 16 * owner + 4)?;
-        let mine = m.b(RESEARCH + 16 * thief + branch)?;
-        let theirs = m.b(RESEARCH + 16 * owner + branch)?;
-        if mine < theirs {
+        // Deliberate rule change approved by the user (RL-THEFT-002,
+        // 2026-12-27). The original 0x4562d0..0x456320 compares only the branch
+        // the owner is researching now and, when the thief is not behind in it,
+        // loses the spy without a word. See `mission_research::steal`.
+        if crate::mission_research::stealable(m, thief, owner)?.is_some() {
             if thief == m.b(LOCAL)? {
                 message(m, 0x1f5)?;
             }
-            crate::mission_research::complete(m, thief)?;
+            crate::mission_research::steal(m, thief, owner)?;
             halve = true;
+        } else if thief == m.b(LOCAL)? {
+            crate::message_box::set_port_text(m, 10, 0x1f6, NOTHING_TO_STEAL)?;
         }
     }
     if halve {

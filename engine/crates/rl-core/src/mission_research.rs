@@ -186,6 +186,54 @@ pub fn complete(m: &mut MemoriaJogo, p: u32) -> Result<()> {
     m.set_u32(a + 8, 0)?;
     m.set_u32(a + 12, 0)
 }
+/// The branch a technology theft takes from (RL-THEFT-002, a rule of this port).
+/// A branch qualifies when the owner is ahead of the thief and the thief's next
+/// item exists and is open in this mission. The thief's current branch comes
+/// first, then the largest lead, then the lowest branch.
+pub fn stealable(m: &MemoriaJogo, thief: u32, owner: u32) -> Result<Option<u32>> {
+    let level = |p: u32, branch: u32| m.u8(0x5080f4 + 16 * (p & 255) + branch);
+    let active = u32::from(level(thief, 4)?);
+    let mut best = None;
+    for branch in 0..4 {
+        let (mine, theirs) = (level(thief, branch)?, level(owner, branch)?);
+        if mine >= theirs || mine >= 30 {
+            continue;
+        }
+        let item = 0x50817c + 360 * branch + 12 * u32::from(mine);
+        if m.u8(item + 6)? == 255 || m.u8(item + 5)? > m.u8(0x496fe4)? {
+            continue;
+        }
+        if branch == active {
+            return Ok(Some(branch));
+        }
+        let lead = theirs - mine;
+        if best.is_none_or(|(_, most)| lead > most) {
+            best = Some((branch, lead));
+        }
+    }
+    Ok(best.map(|(branch, _)| branch))
+}
+/// Give the thief the next item of the `stealable` branch through
+/// RechercheEndTechnologie. A theft outside the current research leaves that
+/// research selected, with its progress.
+pub fn steal(m: &mut MemoriaJogo, thief: u32, owner: u32) -> Result<()> {
+    let Some(branch) = stealable(m, thief, owner)? else {
+        return Ok(());
+    };
+    let a = 0x5080f4 + 16 * (thief & 255);
+    let active = m.u8(a + 4)?;
+    if branch == u32::from(active) {
+        return complete(m, thief);
+    }
+    let progress = (m.u32(a + 8)?, m.u32(a + 12)?);
+    let scientists = m.u16(0x508174 + 2 * (thief & 255))?;
+    m.set_u8(a + 4, branch as u8)?;
+    complete(m, thief)?;
+    m.set_u8(a + 4, active)?;
+    m.set_u32(a + 8, progress.0)?;
+    m.set_u32(a + 12, progress.1)?;
+    m.set_u16(0x508174 + 2 * (thief & 255), scientists)
+}
 /// RechercheCalculNew 0x47150f, used when entering the between-mission research screen.
 pub fn recalculate(m: &mut MemoriaJogo) -> Result<()> {
     let mut technology = crate::chain_technology::Technology::default();
@@ -265,5 +313,73 @@ mod tests {
             effect(&mut m, p, 2, 1, notify).unwrap();
             assert_eq!(m, before);
         }
+    }
+
+    /// Player 0 (thief) and player 1 (owner), every item open and without effect
+    /// except a notification.
+    fn theft_world(mine: [u8; 4], active: u8, theirs: [u8; 4]) -> MemoriaJogo {
+        let mut table = vec![0u8; 360 * 4];
+        for item in table.chunks_mut(12) {
+            item[4] = 100;
+            item[5] = 1;
+            item[6] = 1; // unit bonus...
+            item[7] = 13; // ...of no known selector
+        }
+        let mut research = vec![0u8; 64];
+        research[..4].copy_from_slice(&mine);
+        research[4] = active;
+        research[8..16].copy_from_slice(&1234.5f64.to_le_bytes());
+        research[16..20].copy_from_slice(&theirs);
+        MemoriaJogo::from_blocks([
+            (0x50817c, table),
+            (0x5080f4, research),
+            (0x508174, vec![7, 0, 0, 0, 0, 0, 0, 0]),
+            (0x496fe4, vec![10]),
+            (0x508041, vec![3]),
+        ])
+        .unwrap()
+    }
+    fn levels(m: &MemoriaJogo) -> Vec<u8> {
+        (0..5).map(|i| m.u8(0x5080f4 + i).unwrap()).collect()
+    }
+
+    #[test]
+    fn theft_ignores_what_the_owner_is_researching() {
+        // The player report: behind in military, the owner researching agriculture.
+        let mut m = theft_world([6, 2, 7, 0], 1, [3, 10, 7, 0]);
+        assert_eq!(m.u8(0x5080f4 + 20).unwrap(), 0);
+        steal(&mut m, 0, 1).unwrap();
+        assert_eq!(levels(&m), [6, 3, 7, 0, 1]);
+        assert_eq!(m.u32(0x5080f4 + 12).unwrap(), 0);
+    }
+
+    #[test]
+    fn theft_prefers_the_current_branch_then_the_largest_lead() {
+        let m = theft_world([1, 1, 1, 0], 0, [2, 9, 3, 0]);
+        assert_eq!(stealable(&m, 0, 1).unwrap(), Some(0));
+        let mut m = theft_world([5, 1, 1, 0], 0, [2, 4, 9, 0]);
+        let progress = m.read(0x5080f4 + 8, 8).unwrap().to_vec();
+        steal(&mut m, 0, 1).unwrap();
+        // The current research stays selected, with its progress and scientists.
+        assert_eq!(levels(&m), [5, 1, 2, 0, 0]);
+        assert_eq!(m.read(0x5080f4 + 8, 8).unwrap(), progress);
+        assert_eq!(m.u16(0x508174).unwrap(), 7);
+    }
+
+    #[test]
+    fn theft_with_nothing_to_take_changes_nothing() {
+        let mut m = theft_world([5, 5, 5, 5], 1, [5, 4, 0, 5]);
+        let before = m.clone();
+        assert_eq!(stealable(&m, 0, 1).unwrap(), None);
+        steal(&mut m, 0, 1).unwrap();
+        assert_eq!(m, before);
+        // Ahead, but the item is closed in this mission or past the end.
+        let mut m = theft_world([5, 5, 5, 0], 1, [5, 5, 5, 3]);
+        m.set_u8(0x50817c + 360 * 3 + 5, 11).unwrap();
+        assert_eq!(stealable(&m, 0, 1).unwrap(), None);
+        m.set_u8(0x50817c + 360 * 3 + 5, 10).unwrap();
+        assert_eq!(stealable(&m, 0, 1).unwrap(), Some(3));
+        m.set_u8(0x50817c + 360 * 3 + 6, 255).unwrap();
+        assert_eq!(stealable(&m, 0, 1).unwrap(), None);
     }
 }

@@ -30,63 +30,6 @@ pub struct MemoriaJogo {
     validation_trace: Option<Vec<(u32, Vec<u8>)>>,
 }
 
-#[cfg(test)]
-mod transactions {
-    use super::*;
-    #[test]
-    fn overlapping_inline_and_large_writes_roll_back_in_reverse_order() {
-        let mut m = MemoriaJogo::from_blocks([(100, (0..96).collect())]).unwrap();
-        let before = m.clone();
-        m.begin();
-        m.set_u32(104, 0xdeadbeef).unwrap();
-        m.write(106, &[0xa5; 24]).unwrap();
-        m.set_u16(105, 0x4321).unwrap();
-        assert!(m.write(190, &[0; 8]).is_err());
-        m.rollback();
-        assert_eq!(m, before);
-        assert_eq!(m.changes().count(), 0);
-        let capacity = m.journal.undo.capacity();
-        m.begin();
-        m.set_u8(100, 9).unwrap();
-        m.commit();
-        assert_eq!(m.u8(100).unwrap(), 9);
-        assert_eq!(m.journal.undo.capacity(), capacity);
-    }
-    #[test]
-    fn declarations_removals_and_reused_addresses_restore_exact_layout() {
-        let mut m = MemoriaJogo::from_blocks([(100, vec![7; 16]), (200, vec![9; 4])]).unwrap();
-        let before = m.clone();
-        m.begin();
-        m.set_u8(102, 3).unwrap();
-        m.remove(100).unwrap();
-        m.declare(100, vec![1; 12]).unwrap();
-        m.set_u32(104, 77).unwrap();
-        m.declare(300, vec![2; 40]).unwrap();
-        assert!(m.structural_change());
-        m.rollback();
-        assert_eq!(m, before);
-    }
-    #[test]
-    fn last_hit_slot_never_outlives_its_block() {
-        let mut m = MemoriaJogo::from_blocks([(100, vec![7; 16]), (200, vec![9; 4])]).unwrap();
-        assert_eq!(m.u8(105).unwrap(), 7);
-        m.remove(100).unwrap();
-        assert!(m.u8(105).is_err());
-        m.declare(104, vec![5; 2]).unwrap();
-        assert_eq!(m.u8(105).unwrap(), 5);
-        assert!(m.u8(106).is_err());
-        assert!(m.u8(100).is_err());
-        assert!(m.read(105, 2).is_err());
-        m.declare(300, vec![1; 8]).unwrap();
-        assert_eq!(m.u8(201).unwrap(), 9);
-        assert_eq!(m.u8(307).unwrap(), 1);
-        assert!(m.u8(308).is_err());
-        assert_eq!(
-            m.blocks().map(|(b, d)| (b, d.len())).collect::<Vec<_>>(),
-            [(104, 2), (200, 4), (300, 8)]
-        );
-    }
-}
 #[derive(Debug, Clone, Default)]
 struct Journal {
     active: bool,
@@ -371,5 +314,63 @@ impl MemoriaJogo {
             return Err(EngineError::IncompleteField { address });
         }
         Ok(None)
+    }
+}
+
+#[cfg(test)]
+mod transactions {
+    use super::*;
+    #[test]
+    fn overlapping_inline_and_large_writes_roll_back_in_reverse_order() {
+        let mut m = MemoriaJogo::from_blocks([(100, (0..96).collect())]).unwrap();
+        let before = m.clone();
+        m.begin();
+        m.set_u32(104, 0xdeadbeef).unwrap();
+        m.write(106, &[0xa5; 24]).unwrap();
+        m.set_u16(105, 0x4321).unwrap();
+        assert!(m.write(190, &[0; 8]).is_err());
+        m.rollback();
+        assert_eq!(m, before);
+        assert_eq!(m.changes().count(), 0);
+        let capacity = m.journal.undo.capacity();
+        m.begin();
+        m.set_u8(100, 9).unwrap();
+        m.commit();
+        assert_eq!(m.u8(100).unwrap(), 9);
+        assert_eq!(m.journal.undo.capacity(), capacity);
+    }
+    #[test]
+    fn declarations_removals_and_reused_addresses_restore_exact_layout() {
+        let mut m = MemoriaJogo::from_blocks([(100, vec![7; 16]), (200, vec![9; 4])]).unwrap();
+        let before = m.clone();
+        m.begin();
+        m.set_u8(102, 3).unwrap();
+        m.remove(100).unwrap();
+        m.declare(100, vec![1; 12]).unwrap();
+        m.set_u32(104, 77).unwrap();
+        m.declare(300, vec![2; 40]).unwrap();
+        assert!(m.structural_change());
+        m.rollback();
+        assert_eq!(m, before);
+    }
+    #[test]
+    fn last_hit_slot_never_outlives_its_block() {
+        let mut m = MemoriaJogo::from_blocks([(100, vec![7; 16]), (200, vec![9; 4])]).unwrap();
+        assert_eq!(m.u8(105).unwrap(), 7);
+        m.remove(100).unwrap();
+        assert!(m.u8(105).is_err());
+        m.declare(104, vec![5; 2]).unwrap();
+        assert_eq!(m.u8(105).unwrap(), 5);
+        assert!(m.u8(106).is_err());
+        assert!(m.u8(100).is_err());
+        assert!(m.read(105, 2).is_err());
+        m.declare(300, vec![1; 8]).unwrap();
+        assert_eq!(m.u8(201).unwrap(), 9);
+        assert_eq!(m.u8(307).unwrap(), 1);
+        assert!(m.u8(308).is_err());
+        assert_eq!(
+            m.blocks().map(|(b, d)| (b, d.len())).collect::<Vec<_>>(),
+            [(104, 2), (200, 4), (300, 8)]
+        );
     }
 }

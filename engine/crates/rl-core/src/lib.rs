@@ -89,8 +89,8 @@ pub use frame_state::{FrameGlobals, FrameState, StructureState, UnitState};
 pub mod building_dismantle;
 pub mod frame_units;
 mod memory {
-    include!("memory.rs");
     include!("save_memory.rs");
+    include!("memory.rs"); // last: it ends with its test module
 }
 pub mod save;
 mod state;

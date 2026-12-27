@@ -76,6 +76,14 @@ fn profile(m: &MemoriaJogo, section: &[u8], key: &[u8]) -> Result<Vec<u8>> {
     Ok(Vec::new())
 }
 pub(crate) fn set(m: &mut MemoriaJogo, kind: u8, code: u16) -> Result<()> {
+    set_inner(m, kind, code, None)
+}
+/// MessageBoxSet with a text of this port in place of the code's EVENTS.INI
+/// text (at most 249 bytes). Queue, picture key and timing are the original's.
+pub(crate) fn set_port_text(m: &mut MemoriaJogo, kind: u8, code: u16, text: &[u8]) -> Result<()> {
+    set_inner(m, kind, code, Some(text))
+}
+fn set_inner(m: &mut MemoriaJogo, kind: u8, code: u16, port_text: Option<&[u8]>) -> Result<()> {
     if m.u8(0x507d58)? != 0 {
         return Ok(());
     }
@@ -92,7 +100,10 @@ pub(crate) fn set(m: &mut MemoriaJogo, kind: u8, code: u16) -> Result<()> {
         format!("{:04}", code % 10000)
     };
     for (section, offset) in [(b"EVENEMENT".as_slice(), 0x106), (b"TEXTE".as_slice(), 4)] {
-        let value = profile(m, section, key.as_bytes())?;
+        let value = match port_text {
+            Some(text) if offset == 4 => text[..text.len().min(249)].to_vec(),
+            _ => profile(m, section, key.as_bytes())?,
+        };
         m.write(record + offset, &value)?;
         m.set_u8(record + offset + value.len() as u32, 0)?;
     }

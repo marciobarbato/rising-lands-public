@@ -940,3 +940,25 @@ The release `v0.1.0-beta.9` is tagged on the commit that carries this entry. Ass
 Docs (`README.md`, `README.en.md`, `docs/ROADMAP.md`, `windows/README.md`, `docs/WINDOWS_CLIENT.md`): beta 9 is the
 current release; the E key (feed the units) and the health-bar stop fix are in it. They now say that one player has
 reported playing on Windows, up to mission 12.
+
+### 2026-12-27 (third): private `main` — a technology theft takes from any branch where the victim is ahead
+
+Previous synchronisation: public `8dab996` (source identical to `cada8bd`).
+
+Copied (path-mapped: `motor/` → `engine/`):
+
+| Private change | Public files |
+|---|---|
+| `484a4244` Player report (public beta 9, MONDE10): stealing technology does nothing. The original (0x4562bc..0x456320) compares only the branch the victim is researching at that moment, drawn at mission load, and otherwise spends the archer without a message. Rule change approved by the project owner (RL-THEFT-002): any branch where the victim is ahead qualifies, the thief's current branch first, then the largest lead; the thief gets the next item of that branch, and a theft that finds nothing shows a message. Resource thefts, the roll and the loss of the archer are unchanged | `engine/crates/rl-core/src/` (`mission_research.rs`, `player_spy.rs`, `message_box.rs`) |
+| `6366e00e` Clippy of Rust 1.101 (`items_after_test_module`): a test module goes last. No behaviour change | `engine/crates/rl-core/src/` (`memory.rs`, `lib.rs`) |
+
+Left out, and why:
+
+| Left out | Reason |
+|---|---|
+| `motor/HANDOFF.md` | Internal notes (section 2) |
+
+No game data is added. Checked in this repository's tree: `cargo fmt --all --check`, `cargo clippy`, `cargo test --release`
+in `engine/` with `RL_CD_ROOT` (132 passed, 11 ignored), `macos/tests/run.sh`, `windows/build.sh test` (mingw x64).
+In the private repository: `validate.sh` (in `workstream.py integrate` for maintenance), and forced thefts on a real
+mission 5 save, one per branch the victim could be researching: two of four ended silently before, none now.
