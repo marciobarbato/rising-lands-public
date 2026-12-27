@@ -29,7 +29,10 @@ static void test_bindings(void) {
  CHECK(rlw_bindings_action(&b, 0xbc, 0) == RLW_ACT_NEXT_IDLE_MILITARY);
  CHECK(rlw_bindings_action(&b, 'H', 0) == RLW_ACT_MAIN_STRUCTURE);
  CHECK(rlw_bindings_action(&b, 'Q', 0) == -1);
- /* Every channel action emits one of the 23 accepted keys, each a different one. */
+ /* E feeds the selected units (InputGame polls VK 0x45 at 0x42a762), any modifiers. */
+ CHECK(rlw_bindings_action(&b, 'E', 0) == RLW_ACT_FEED && rlw_bindings_action(&b, 'E', RLW_MOD_SHIFT) == RLW_ACT_FEED);
+ CHECK(rlw_action_vk(RLW_ACT_FEED) == 'E' && !strcmp(rlw_action_name(RLW_ACT_FEED), "feed"));
+ /* Every channel action emits one of the 24 accepted keys, each a different one. */
  for (int a = 0; a < RLW_FIRST_MODERN_ACTION; a++) {
   CHECK(rlw_accepted_vk(rlw_action_vk(a)));
   for (int o = 0; o < a; o++) CHECK(rlw_action_vk(a) != rlw_action_vk(o));
@@ -69,6 +72,11 @@ static void test_bindings(void) {
 
 static void test_router(void) {
  RlwRouter r; rlw_router_init(&r, NULL, sink());
+ /* E goes down and up on its own channel; WASD scrolling does not take it. */
+ r.wasd_enabled = 1; log_n = 0;
+ CHECK(rlw_router_key_down(&r, 'E', 0, 0, 0.0) == 1 && rlw_router_key_up(&r, 'E') == 1);
+ CHECK(log_n == 2 && log_[0].kind == 1 && log_[0].a == 'E' && log_[0].b == 1 && log_[1].a == 'E' && log_[1].b == 0);
+ r.wasd_enabled = 0;
  /* Off: digits pass, a double tap is two taps, modern keys are not handled. */
  log_n = 0;
  CHECK(rlw_router_key_down(&r, '1', 0, 0, 0.0) == 1 && rlw_router_key_up(&r, '1') == 1);
@@ -328,6 +336,10 @@ static void test_file_and_editor(void) {
  /* Missing actions take their default unless the key is taken: here H is X's, so mainStructure stays unbound. */
  const char *taken = "versao=1\r\nx=72/0/0\r\n";
  CHECK(rlw_bindings_parse(taken, strlen(taken), &r, &e) == 0 && r.count[RLW_ACT_MAIN_STRUCTURE] == 0 && r.count[RLW_ACT_LAST_ALERT] == 1);
+ /* A file saved before "feed" existed gets E, unless the player already used E. */
+ const char *old = "versao=1\r\nx=88/0/1\r\n", *used = "versao=1\r\nspace=69/0/0\r\n";
+ CHECK(rlw_bindings_parse(old, strlen(old), &r, &e) == 0 && rlw_bindings_action(&r, 'E', 0) == RLW_ACT_FEED);
+ CHECK(rlw_bindings_parse(used, strlen(used), &r, &e) == 0 && r.count[RLW_ACT_FEED] == 0 && rlw_bindings_action(&r, 'E', 0) == RLW_ACT_SPACE);
  /* Refusals leave *out unchanged. */
  RlwBindings keep = r;
  const char *bad[] = {"x=88/0/1\r\n", "versao=2\r\n", "versao=1\r\nnada=1/0/0\r\n", "versao=1\r\nx=88/0/1\r\nx=88/0/1\r\n",

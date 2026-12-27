@@ -1,6 +1,6 @@
 /* Keyboard bindings and the physical-input router of the Windows host.
  * Port of macos/src/NativeHotkeyBindings.swift and
- * NativeHotkeyInputRouter.swift: the same actions, the same 23-key whitelist of
+ * NativeHotkeyInputRouter.swift: the same actions, the same 24-key whitelist of
  * game channels, the same alias/modifier rules and the same "Atalhos modernos"
  * double tap. Physical keys are Windows virtual keys (the macOS app uses its
  * key codes). Portable C, no Win32: the unit tests run on any OS. */
@@ -9,8 +9,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* NativeHotkeyBindings.Action, in the same order. The first 20 are the game's
- * input channels (each emits exactly one of the 23 accepted virtual keys; Shift,
+/* NativeHotkeyBindings.Action, in the same order. The first 21 are the game's
+ * input channels (each emits exactly one of the 24 accepted virtual keys; Shift,
  * Control and Alt stay independent channels outside the bindings). The last four
  * are "Atalhos modernos" commands with no channel of their own. */
 enum {
@@ -18,6 +18,7 @@ enum {
  RLW_ACT_DELETE, RLW_ACT_X, RLW_ACT_TAB,
  RLW_ACT_DIGIT0, RLW_ACT_DIGIT1, RLW_ACT_DIGIT2, RLW_ACT_DIGIT3, RLW_ACT_DIGIT4,
  RLW_ACT_DIGIT5, RLW_ACT_DIGIT6, RLW_ACT_DIGIT7, RLW_ACT_DIGIT8, RLW_ACT_DIGIT9,
+ RLW_ACT_FEED, /* E: InputGame 0x42a762, order 37 (EnginSelectSetFatigue 0x473cc5) */
  RLW_ACT_LAST_ALERT, RLW_ACT_NEXT_IDLE_WORKER, RLW_ACT_NEXT_IDLE_MILITARY, RLW_ACT_MAIN_STRUCTURE,
  RLW_ACTION_COUNT
 };
@@ -44,7 +45,7 @@ enum {
 };
 typedef struct { int code, first, second; } RlwBindError;
 
-/* The 23 virtual keys the driver accepts (macos_live_event's kind 2). */
+/* The 24 virtual keys the driver accepts (macos_live_event's kind 2). */
 int rlw_accepted_vk(uint32_t vk);
 /* Channel virtual key of an action; 0 for the modern actions. */
 uint32_t rlw_action_vk(int action);
@@ -107,7 +108,7 @@ enum { RLW_MODERN_NONE, RLW_MODERN_CENTER_GROUP, RLW_MODERN_LAST_ALERT, RLW_MODE
 #define RLW_DOUBLE_TAP_SECONDS 0.35
 typedef struct {
  void *ctx;
- /* A game channel down/up (one of the 23 keys). */
+ /* A game channel down/up (one of the 24 keys). */
  void (*emit)(void *ctx, uint32_t vk, int down);
  /* An "Atalhos modernos" command; digit_vk = 49..57 for RLW_MODERN_CENTER_GROUP. */
  void (*modern)(void *ctx, int command, uint32_t digit_vk);

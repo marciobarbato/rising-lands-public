@@ -898,3 +898,27 @@ The release `v0.1.0-beta.8` is tagged on the commit that carries this entry. Ass
 Docs (`README.md`, `README.en.md`, `docs/ROADMAP.md`, `windows/README.md`, `docs/WINDOWS_CLIENT.md`): beta 8 is the
 current release; the SacDepot fix (a sack with no room is dropped) is in it. The release notes name the open player
 report of a blue archer attacking a blue archer (not reproduced).
+
+### 2026-12-27 (first): private `main` — E feeds the units; unit health above the maximum no longer stops
+
+Previous synchronisation: public `237603f` (source identical to `4f42f9e`).
+
+Copied (path-mapped: `motor/` → `engine/`, `apps/macos-preview/` → `macos/`, `apps/windows/` → `windows/`):
+
+| Private change | Public files |
+|---|---|
+| `adbfc765` Player report (public beta 8, MONDE12, an own heliport on screen): "AffInfoSelection at 0x00410be4: unit health outside captured 0..100 / max 100". The original heliport repair (0x4225ee) leaves a flyer above the maximum, and a zero hit on an ARMURE unit adds a point (0x450675); the renderer refused both. The health bar now follows the original arithmetic (0x410c26..0x410c5e, AffJaugeVie 0x41087e) for any health. Game state is unchanged | `engine/crates/rl-core/src/render_units.rs` |
+| `033fdde7` Player report (beta 8): the E key did nothing and could not be remapped. The engine polls it (InputGame 0x42a762, order 37, EnginSelectSetFatigue 0x473cc5), but the host never delivered it. New configurable action "E (alimentar as unidades)"; a saved bindings file takes E unless the player already used that key | `macos/src/NativeHotkeyBindings.swift`, `macos/src/NativeModernHotkeys.swift`, `macos/src/macos_live_driver.c`, `macos/tests/` (`HotkeyBindingsTests`, `HotkeyInputRouterTests`, `ModernHotkeysTests`) |
+| `66111a49` The same key on Windows | `windows/src/` (`rlw_driver.c/.h`, `rlw_hotkeys.c/.h`, `rlw_main.c`, `rlw_modern.h`), `windows/tests/test_hotkeys.c`, `windows/README.md`, `docs/WINDOWS_CLIENT.md` |
+
+Left out, and why:
+
+| Left out | Reason |
+|---|---|
+| `motor/HANDOFF.md`, `docs/MACOS_CONTROLS.md` | Internal notes (section 2) |
+
+No game data is added. Checked in this repository's tree: `cargo fmt --all --check`, `cargo test --release` in
+`engine/` with `RL_CD_ROOT` (129 passed, 11 ignored), `macos/tests/run.sh`, `windows/build.sh test` (mingw x64). In the
+private repository: `validate.sh` (in `workstream.py integrate` for each front), the driver parity (`parity.sh`: play,
+menus and saves identical on both hosts), and a run of the real MONDE01 on both drivers: a hungry selected unit goes to
+eat on E, and units at health 102 gave the reported stop before the fix and none after it.

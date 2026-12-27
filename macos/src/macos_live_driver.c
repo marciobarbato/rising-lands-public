@@ -467,9 +467,10 @@ int32_t macos_live_event(MacOSLiveDriver*d,uint32_t kind,uint32_t msg,int32_t x,
    }else if(button){d->left_x=x;d->left_y=y;}
   }
  }else if(kind==2){
-  /* Tab (9) is WndProc-only like the digits: its key-up toggles the original minimap. */
-  const uint32_t keys[]={13,16,17,18,27,32,37,38,39,40,46,88,48,49,50,51,52,53,54,55,56,57,9},scans[]={0x1c,0x2a,0x1d,0x38,1,0x39,0x4b,0x48,0x4d,0x50,0x53,0x2d,0x0b,2,3,4,5,6,7,8,9,10,0x0f};
-  unsigned i=0;for(;i<23&&keys[i]!=vk;i++){}if(i==23||down>1)return input_error(d,"UnsupportedMacVirtualKey");
+  /* Tab (9) is WndProc-only like the digits: its key-up toggles the original minimap.
+   * E (69) is polled by InputGame 0x42a762: feed the selected units. */
+  const uint32_t keys[]={13,16,17,18,27,32,37,38,39,40,46,88,48,49,50,51,52,53,54,55,56,57,9,69},scans[]={0x1c,0x2a,0x1d,0x38,1,0x39,0x4b,0x48,0x4d,0x50,0x53,0x2d,0x0b,2,3,4,5,6,7,8,9,10,0x0f,0x12};
+  unsigned i=0;for(;i<24&&keys[i]!=vk;i++){}if(i==24||down>1)return input_error(d,"UnsupportedMacVirtualKey");
   if(d->pending_count==4096)return input_error(d,"MacInputQueueCapacityExceeded");
   uint32_t lp=1|(scans[i]<<16)|((uint32_t)(vk==37||vk==38||vk==39||vk==40||vk==46)<<24)|((uint32_t)(d->held[18]!=0)<<29)|((uint32_t)(d->held[vk]!=0)<<30)|((uint32_t)!down<<31);
   d->pending[d->pending_count++]=(QueuedInput){frame,0,0,{down?0x100:0x101,vk,lp},0};d->held[vk]=down?-32768:0;

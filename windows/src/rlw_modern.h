@@ -21,7 +21,7 @@
 /* NativeModernStep. */
 enum { RLW_STEP_KEY, RLW_STEP_MOUSE, RLW_STEP_WAIT };
 typedef struct { uint8_t type, down; uint16_t code; int16_t x, y; } RlwStep;
-/* True when the driver accepts this input (the 23 keys, mouse 0x200..0x205 in
+/* True when the driver accepts this input (the 24 keys, mouse 0x200..0x205 in
  * 800x600) or it is a barrier. */
 int rlw_step_is_original(const RlwStep *s);
 

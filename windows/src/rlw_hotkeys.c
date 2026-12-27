@@ -4,21 +4,23 @@
 #include <stdio.h>
 #include <string.h>
 
-static const uint32_t ACCEPTED[23] = {13, 16, 17, 18, 27, 32, 37, 38, 39, 40, 46, 88, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 9};
+static const uint32_t ACCEPTED[24] = {13, 16, 17, 18, 27, 32, 37, 38, 39, 40, 46, 88, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 9, 69};
 static const uint8_t CHANNEL_VK[RLW_FIRST_MODERN_ACTION] = {13, 27, 32, 37, 38, 39, 40, 46, 88, 9,
-                                                           48, 49, 50, 51, 52, 53, 54, 55, 56, 57};
+                                                           48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 69};
 static const char *const NAMES[RLW_ACTION_COUNT] = {
  "enter", "escape", "space", "left", "up", "right", "down", "delete", "x", "tab",
  "digit0", "digit1", "digit2", "digit3", "digit4", "digit5", "digit6", "digit7", "digit8", "digit9",
+ "feed",
  "lastAlert", "nextIdleWorker", "nextIdleMilitary", "mainStructure"};
 static const char *const LABELS[RLW_ACTION_COUNT] = {
  "Enter", "Esc", "Espaço", "Seta para a esquerda", "Seta para cima", "Seta para a direita", "Seta para baixo",
  "Delete (à frente)", "X", "Tab (minimapa)", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9",
+ "E (alimentar as unidades)",
  "Último alerta (moderno)", "Próximo trabalhador ocioso (moderno)", "Próximo militar ocioso (moderno)",
  "Santuário (moderno)"};
 
 int rlw_accepted_vk(uint32_t vk) {
- for (unsigned i = 0; i < 23; i++) if (ACCEPTED[i] == vk) return 1;
+ for (unsigned i = 0; i < 24; i++) if (ACCEPTED[i] == vk) return 1;
  return 0;
 }
 uint32_t rlw_action_vk(int action) { return action >= 0 && action < RLW_FIRST_MODERN_ACTION ? CHANNEL_VK[action] : 0; }

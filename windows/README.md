@@ -3,7 +3,7 @@
 > **Resumo em português.** Cliente Windows sobre o mesmo motor em Rust e a mesma ABI em C (`engine/include`) do app
 > macOS. Este primeiro marco importa o CD brasileiro do jogador (imagem `.BIN`/`.CUE`, `.ISO` ou pasta), roda a
 > MONDE01 a 30 quadros/s no 1x, mostra o quadro 800x600 com a paleta do jogo (com aspect-fit e tela cheia), entrega
-> mouse e teclado pelo mesmo caminho do macOS (as mesmas mensagens, as mesmas 23 teclas, F11 nunca entregue) e
+> mouse e teclado pelo mesmo caminho do macOS (as mesmas mensagens, as mesmas 24 teclas, F11 nunca entregue) e
 > pausa. Stack: Win32 + GDI em C, motor ligado estaticamente, um único `RisingLands.exe` sem DLLs de terceiros.
 > Compila sem máquina Windows (mingw-w64). O marco 2 abre no menu principal original e roda os menus pelo shell
 > preparado do motor, como o macOS: "Um jogador", "Novo jogo", briefing e objetivos (páginas por clique, setas ou
@@ -68,7 +68,7 @@
 | `src/rlw_driver.c/.h` | Engine orchestration: main-menu or mission start with the explicit EVENTS host, renderer from the CD, load tail, per-frame input phases (port of the macOS driver's production path) |
 | `src/rlw_shell.inc` | Original menus on the prepared shell: session over pause 16 / result 19 / main menu, backgrounds decoded from the CD, briefing VFS, "Novo jogo", restart, next stage, resume, credits (port of `macos_campaign_shell.inc` and the driver's campaign continuation) |
 | `src/rlw_options.inc` | The port's "Opções" screen over the main and pause menus (port of `macos_options.inc`): creation from the CD's TITRE.PIE, input before the shell, the button overlay |
-| `src/rlw_hotkeys.c/.h` | Keyboard bindings and the physical-key router, portable (port of `NativeHotkeyBindings.swift` and `NativeHotkeyInputRouter.swift`): actions, the 23-key whitelist, aliases, optional modifiers, conflicts, the digit double tap |
+| `src/rlw_hotkeys.c/.h` | Keyboard bindings and the physical-key router, portable (port of `NativeHotkeyBindings.swift` and `NativeHotkeyInputRouter.swift`): actions, the 24-key whitelist, aliases, optional modifiers, conflicts, the digit double tap |
 | `src/rlw_keys_dialog.c/.h` | The "Atalhos de teclado" window (Win32, port of `NativeHotkeyPreferencesController`): one row per action, alternatives, capture field, defaults, apply/cancel |
 | `src/rlw_modern.c/.h` | "Atalhos modernos", portable (port of `NativeModernHotkeys.swift`): read-only snapshot, target planner, the command job that turns a shortcut into ordinary input across frames |
 | `src/rlw_markers.c/.h` | Shift+click order queue markers, portable (port of `NativeOrderQueueMarkers` and `NativeLiveWindow.layoutWaypoints`): reader over one read-only snapshot plus `rl_fila_ordens`, the aspect-fit layout in window pixels |
@@ -180,7 +180,7 @@ RisingLands.exe [--cd CAMINHO] [--data PASTA] [--mission MONDE01.ETA] [--difficu
   briefings `WORLD/MONDE*.TXT`, `EVENTS/*.FLC` to `events/` and `EVENTS/*.AVI` to `movies/`.
 - Host keys (never delivered to the game): **P** or **Pause** pauses, **+**/**−** change speed (0.5x/1x/2x/4x =
   15/30/60/120 frames/s), **F11** toggles fullscreen. Alt+F4 closes.
-- Game keys: exactly the macOS host's 23 virtual keys (13, 16, 17, 18, 27, 32, 37–40, 46, 88, 48–57, 9) with the
+- Game keys: exactly the macOS host's 24 virtual keys (13, 16, 17, 18, 27, 32, 37–40, 46, 88, 48–57, 9, 69) with the
   original scan codes and `lParam` bits; every other key is dropped. Auto-repeat is ignored; left/right Shift,
   Control and Alt map to the single VK 16/17/18 channels. The other 20 channels go through the bindings
   (`src/rlw_hotkeys.c`, the macOS app's actions and rules): by default each is its own key with optional modifiers,
@@ -265,7 +265,7 @@ takes a change before its load tail, and the default stays 0.
 the four modern commands), each with its current shortcuts. Alterar replaces the selected alternative, Adicionar
 alternativa appends one: the next key combination pressed in the capture field is taken (Enter, Esc and Tab
 included; modifier keys alone are not a combination). Remover, Cancelar captura, Restaurar padrões, Cancelar and
-Aplicar work as on macOS, with its messages. Every action reaches the game only as one of the same 23 virtual keys
+Aplicar work as on macOS, with its messages. Every action reaches the game only as one of the same 24 virtual keys
 (the 20 channels; Shift/Control/Alt stay independent channels), so no binding can send the game a key the original
 does not accept. A new combination is exact (no optional modifiers); a combination that overlaps another action's is
 refused and named; the host's own keys (P, Pause, + and −, F5, F9, F11, Alt+F4) and modifier/lock/system keys cannot

@@ -9,6 +9,8 @@ struct NativeHotkeyBindings: Equatable, Sendable {
     enum Action: String, CaseIterable, Codable, Sendable {
         case enter, escape, space, left, up, right, down, delete, x, tab
         case digit0, digit1, digit2, digit3, digit4, digit5, digit6, digit7, digit8, digit9
+        /// E: InputGame 0x42a762 polls VK 0x45 and issues order 37 (EnginSelectSetFatigue 0x473cc5).
+        case feed
         case lastAlert, nextIdleWorker, nextIdleMilitary, mainStructure
 
         /// nil for modern actions, which have no channel of their own.
@@ -34,6 +36,7 @@ struct NativeHotkeyBindings: Equatable, Sendable {
             case .digit7: return 55
             case .digit8: return 56
             case .digit9: return 57
+            case .feed: return 69
             case .lastAlert, .nextIdleWorker, .nextIdleMilitary, .mainStructure: return nil
             }
         }
@@ -64,6 +67,7 @@ struct NativeHotkeyBindings: Equatable, Sendable {
             case .digit7: return "7"
             case .digit8: return "8"
             case .digit9: return "9"
+            case .feed: return "E (alimentar as unidades)"
             case .lastAlert: return "Último alerta (moderno)"
             case .nextIdleWorker: return "Próximo trabalhador ocioso (moderno)"
             case .nextIdleMilitary: return "Próximo militar ocioso (moderno)"
@@ -148,7 +152,7 @@ struct NativeHotkeyBindings: Equatable, Sendable {
 
     static let fileVersion = 1
     /// Actions added after the first version-1 files; absent entries are migrated.
-    static let addedActions: [Action] = [.tab] + Action.modern
+    static let addedActions: [Action] = [.tab, .feed] + Action.modern
     private var bindings: [Action: [Chord]]
 
     init() { bindings = Self.defaults }
@@ -263,7 +267,8 @@ struct NativeHotkeyBindings: Equatable, Sendable {
             (.left, [123]), (.up, [126]), (.right, [124]), (.down, [125]),
             (.delete, [117]), (.x, [7]), (.tab, [48]), (.digit0, [29]), (.digit1, [18]),
             (.digit2, [19]), (.digit3, [20]), (.digit4, [21]), (.digit5, [23]),
-            (.digit6, [22]), (.digit7, [26]), (.digit8, [28]), (.digit9, [25])
+            (.digit6, [22]), (.digit7, [26]), (.digit8, [28]), (.digit9, [25]),
+            (.feed, [14])
         ]
         var result = Dictionary(uniqueKeysWithValues: codes.map { action, keys in
             (action, keys.map { Chord(keyCode: $0, allowsAdditionalGameplayModifiers: true) })

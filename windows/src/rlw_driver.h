@@ -41,7 +41,7 @@ void rlw_driver_free(RlwDriver *d);
  * status.stopped set. Screens 16/19 return 0 without stepping. */
 int rlw_driver_advance(RlwDriver *d);
 /* kind 1 mouse (msg 0x200..0x205, x 0..799, y 0..599, wparam MK_SHIFT/MK_CONTROL),
- * kind 2 key (vk in the 23 accepted keys, down 0/1). Stamped for the next frame. */
+ * kind 2 key (vk in the 24 accepted keys, down 0/1). Stamped for the next frame. */
 int rlw_driver_event(RlwDriver *d, uint32_t kind, uint32_t message, int32_t x, int32_t y,
                      uint32_t wparam, uint32_t vk, uint32_t down);
 /* 1 while the left button is held in the engine queue (a press without release). */

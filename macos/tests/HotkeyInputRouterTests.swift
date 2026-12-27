@@ -40,7 +40,7 @@ struct HotkeyInputRouterTests {
         // Independent table from the committed host, not from router internals.
         let table: [(UInt16, Int)] = [(36,13),(76,13),(53,27),(49,32),(123,37),
             (126,38),(124,39),(125,40),(117,46),(7,88),(48,9),(29,48),(18,49),(19,50),
-            (20,51),(21,52),(23,53),(22,54),(26,55),(28,56),(25,57)]
+            (20,51),(21,52),(23,53),(22,54),(26,55),(28,56),(25,57),(14,69)]
         for (code, key) in table {
             for bits in UInt8(0)...7 {
                 let (router, capture) = make()

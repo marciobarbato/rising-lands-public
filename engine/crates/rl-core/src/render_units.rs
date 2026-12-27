@@ -1,5 +1,16 @@
 //! Normal bodies and Graphics 1.7 input overlays; unsupported branches stop.
 use crate::render::{i16, w, Context, Result};
+
+/// AffInfoSelection 0x410c26..0x410c5e and AffJaugeVie 0x41087e: the health
+/// percentage (its low word) and the bar height over 15 rows. Nothing clamps
+/// life to the maximum: the HELIPORTO repair (0x4225ee) leaves a flyer above it
+/// (0x423f9d of +0x8c, which steps past 100 * maximum), and an ARMURE unit
+/// hit for zero gains a point (0x450675). `maximum` is never zero here.
+fn unit_gauge(life: u32, maximum: u32) -> (u32, i32) {
+    let percent = (100 * life / maximum) & 0xffff;
+    (percent, (15 * percent / 100) as i32)
+}
+
 impl Context<'_> {
     /// AffDyingEngin0x41559a, original corpse animation and stencil fade.
     fn dying_unit(&mut self, x: i32, y: i32, _index: u32, r: &[u8]) -> Result<()> {
@@ -629,11 +640,10 @@ impl Context<'_> {
         }
         let maximum = self.u16(0x4965b6 + 50 * r[1] as u32)?;
         let hp = w(r, 0x9a);
-        if maximum != 100 || hp > maximum {
-            return self.stop(0x410be4, "unit health outside captured 0..100 / max 100");
+        if maximum == 0 {
+            return self.stop(0x410c56, "AffInfoSelection zero maximum health");
         }
-        let percent = hp;
-        let height = (15 * percent / 100) as i32;
+        let (percent, height) = unit_gauge(hp, maximum);
         self.filled(x - 11, y, x - 8, y + 15, 2)?;
         self.filled(
             x - 11,
@@ -808,5 +818,28 @@ impl Context<'_> {
             bx = i16(bx + 8);
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::unit_gauge;
+
+    #[test]
+    fn unit_gauge_is_unchanged_up_to_the_maximum() {
+        for life in 0..=100 {
+            assert_eq!(unit_gauge(life, 100), (life, (15 * life / 100) as i32));
+        }
+    }
+
+    #[test]
+    fn unit_gauge_accepts_life_above_the_maximum() {
+        // A flyer leaving the HELIPORTO: a full bar, as the original draws it.
+        for life in 101..=106 {
+            assert_eq!(unit_gauge(life, 100), (life, 15));
+        }
+        assert_eq!(unit_gauge(107, 100), (107, 16));
+        assert_eq!(unit_gauge(150, 200), (75, 11));
+        assert_eq!(unit_gauge(65535, 100), (65535, 9830));
     }
 }

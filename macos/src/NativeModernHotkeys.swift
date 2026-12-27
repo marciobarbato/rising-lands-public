@@ -33,9 +33,9 @@ enum NativeModernHotkeys {
     }
 
     /// The live driver's exact channels (macos_live_driver.c, macos_live_event):
-    /// kind 2 accepts these 23 virtual keys, kind 1 the mouse messages 0x200...0x205.
+    /// kind 2 accepts these 24 virtual keys, kind 1 the mouse messages 0x200...0x205.
     static let acceptedVirtualKeys: Set<Int> = [13, 16, 17, 18, 27, 32, 37, 38, 39, 40, 46, 88,
-                                                48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 9]
+                                                48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 9, 69]
     static let acceptedMouseMessages = 0x200...0x205
 
     /// Second tap of digit N: the original's own Shift+N. Shift stays held until a

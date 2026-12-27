@@ -35,7 +35,8 @@ struct HotkeyBindingsTests {
             (.left, 37, [123]), (.up, 38, [126]), (.right, 39, [124]), (.down, 40, [125]),
             (.delete, 46, [117]), (.x, 88, [7]), (.tab, 9, [48]), (.digit0, 48, [29]), (.digit1, 49, [18]),
             (.digit2, 50, [19]), (.digit3, 51, [20]), (.digit4, 52, [21]), (.digit5, 53, [23]),
-            (.digit6, 54, [22]), (.digit7, 55, [26]), (.digit8, 56, [28]), (.digit9, 57, [25])
+            (.digit6, 54, [22]), (.digit7, 55, [26]), (.digit8, 56, [28]), (.digit9, 57, [25]),
+            (.feed, 69, [14])
         ]
         try check(expected.count + Action.modern.count == Action.allCases.count, "Unexpected default actions")
         // "Atalhos modernos": no channel of their own, exact AoE2-style defaults on keys the original never reads.
@@ -236,6 +237,16 @@ struct HotkeyBindingsTests {
         try JSONSerialization.data(withJSONObject: ["version": 1, "bindings": taken]).write(to: url)
         try migrated.load(from: url)
         try check(migrated.chords(for: .tab).isEmpty && migrated.action(keyCode: 48) == .x, "Migration never steals a saved key")
+        // The same for E (feed the units), added after beta 8.
+        let withoutFeed = entries.filter { $0["action"] as? String != "feed" }
+        try JSONSerialization.data(withJSONObject: ["version": 1, "bindings": withoutFeed]).write(to: url)
+        try migrated.load(from: url)
+        try check(migrated.action(keyCode: 14) == .feed, "Pre-feed file migrates")
+        var usesE = withoutFeed
+        usesE[usesE.firstIndex { $0["action"] as? String == "x" }!]["chords"] = [["keyCode": 14, "modifiers": 0, "allowsAdditionalGameplayModifiers": false]]
+        try JSONSerialization.data(withJSONObject: ["version": 1, "bindings": usesE]).write(to: url)
+        try migrated.load(from: url)
+        try check(migrated.chords(for: .feed).isEmpty && migrated.action(keyCode: 14) == .x, "Feed migration never steals a saved key")
         try rejectEntries(entries + [entries[0]], .duplicateAction(.enter))
         var changed = entries
         changed[0]["action"] = "pause"

@@ -40,7 +40,7 @@ checks run on macOS. Testing on Windows is left to the community (#6).
 |---|---|---|
 | Window, 800x600 indexed presentation with palette, aspect-fit, fullscreen | `NativeLiveWindow.swift`, `NativeViewportPolicy.swift` | `rlw_main.c`: 8-bit DIB + `StretchDIBits`, black letterbox bars, borderless fullscreen (F11) — done |
 | Frame pacing, 1x = 30 frames/s, 0.5x/2x/4x, pause | `NativeGameSpeed.swift` (`NativeFramePacer`) | `rlw_main.c`: QPC deadline, debt above 0.25 s forgiven; P/Pause, +/− — done |
-| Mouse and keyboard (the 23 virtual keys, held drags, edge zones, F11 never delivered) | `NativeLiveWindow.swift`, `NativeHotkeyInputRouter.swift`, `macos_live_driver.c` | `rlw_main.c`, `rlw_driver.c` (same queue and click gesture) — done |
+| Mouse and keyboard (the 24 virtual keys, held drags, edge zones, F11 never delivered) | `NativeLiveWindow.swift`, `NativeHotkeyInputRouter.swift`, `macos_live_driver.c` | `rlw_main.c`, `rlw_driver.c` (same queue and click gesture) — done |
 | Key bindings and router: actions, aliases, optional modifiers, conflicts, digit double tap | `NativeHotkeyBindings.swift`, `NativeHotkeyInputRouter.swift` | `rlw_hotkeys.c` (portable C, `tests/test_hotkeys.c`) — done; with the default bindings the game gets exactly the keys it got before |
 | Mission start, renderer from the CD, per-frame phases | `macos_live_driver.c` | `rlw_driver.c` — done, per-tick frame hashes equal to the macOS driver's |
 | First-run CD import (BIN/CUE/ISO/folder, SHA-256) | `NativeCDImport.swift`, `NativePlayerImport.swift` | `rlw_cd.c` — done; then `rlw_sound_import.c` (the six sound banks) and `rlw_cdmusic.c` (CD audio tracks 2 and 3 from the raw `.BIN` only, as pinned WAVs) |

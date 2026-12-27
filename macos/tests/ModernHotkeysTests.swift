@@ -90,7 +90,8 @@ struct ModernHotkeysTests {
         }
         try check(NativeModernHotkeys.lastAlert.allSatisfy(\.isOriginalInput)
                   && NativeModernHotkeys.lastAlert.compactMap(\.payload).map { $0["vkey"] as? Int } == [88, 88], "Last alert is not the original X")
-        try check(!Step.key(vkey: 0x7a, down: true).isOriginalInput && !Step.key(vkey: 0x45, down: true).isOriginalInput
+        try check(!Step.key(vkey: 0x7a, down: true).isOriginalInput && !Step.key(vkey: 0x46, down: true).isOriginalInput
+                  && Step.key(vkey: 0x45, down: true).isOriginalInput
                   && !Step.mouse(msg: 0x206, x: 1, y: 1).isOriginalInput && !Step.mouse(msg: 0x201, x: 800, y: 1).isOriginalInput,
                   "Foreign input accepted")
         let payload = Step.mouse(msg: 0x201, x: 10, y: 20).payload!

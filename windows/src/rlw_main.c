@@ -405,7 +405,7 @@ enum { ID_QUICK_SAVE = RLW_GM_QUICK_SAVE, ID_QUICK_LOAD = RLW_GM_QUICK_LOAD };
  * host contract), P/Pause (pause), +/- (speed), F5/F9 (quick save/load, the
  * macOS app's Cmd+S/Cmd+L). Shift/Control/Alt are the game's own channels.
  * Every other key goes through the bindings (rlw_hotkeys.h): a bound action
- * emits one of the 23 accepted keys, a modern action starts its command when
+ * emits one of the 24 accepted keys, a modern action starts its command when
  * "Atalhos modernos" is on. Returns 1 when handled. */
 static int key(WPARAM wp, LPARAM lp, int down) {
  uint32_t vk = (uint32_t)wp;
@@ -937,7 +937,7 @@ static void usage(void) {
         "  --save-directory PASTA: partidas salvas (padrão: Partidas na pasta de dados do usuário).\n"
         "  --cd: RISING_LANDS_BR_.BIN, .CUE, .ISO ou a pasta do CD (importa na primeira execução).\n"
         "  Teclas do host: P/Pause pausa, +/- velocidade, F5 salvar rápido, F9 carregar rápido, F11 tela cheia.\n"
-        "  As demais 23 teclas vão ao jogo.\n"
+        "  As demais 24 teclas vão ao jogo.\n"
         "  Atalhos modernos (Opções): 1-9 duas vezes centraliza o grupo, Home último alerta,\n"
         "  . trabalhador ocioso, , militar ocioso, H santuário.\n");
 }
