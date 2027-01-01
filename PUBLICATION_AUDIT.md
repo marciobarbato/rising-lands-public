@@ -1041,3 +1041,18 @@ In the private repository: `validate.sh` (in `workstream.py integrate` for maint
 warehouse compared with the original executable (pixels and world equal), a game where the stop happens by itself
 (MONDE20: stop at frame 1487 before, 20,000 frames now), the reported attack set up by hand on MONDE19, and the bot on
 38 stages at three technology levels (2.18 million frames, no stop).
+
+### 2027-01-01 (second): docs only — beta 12 (public test)
+
+Previous synchronisation: public `febe8c2`. No engine, macOS or Windows source changed since then.
+
+The release `v0.1.0-beta.12` is tagged on the commit that carries this entry. Assets:
+- `RisingLands-macOS-febe8c2.dmg`: app built on the Mac mini from `febe8c2` with `./build-macos.sh`, then signed on the
+  MacBook with Developer ID (TF3GU6U7H8), hardened runtime; app notarized (`7c455540-…`, Accepted) and stapled, dmg
+  signed, notarized (`0b5aa464-…`, Accepted) and stapled; `stapler validate` and `spctl` accepted (Notarized Developer
+  ID), SHA-256 `3593a08898efcef3589a9117f674d06e9e150c454c68128ffc19fa7c9226a4fa`.
+- `RisingLands-windows-x86_64.exe` (+ `.sha256`): public CI run 53121959246 (job `mingw-x64`) from `febe8c2`,
+  SHA-256 `b9b546d92647c75278a42aae84fa5af33223b980830a1bbbf30626d9ce6d6966`.
+
+Docs (`README.md`, `README.en.md`, `docs/ROADMAP.md`, `windows/README.md`, `docs/WINDOWS_CLIENT.md`): beta 12 is the
+current release; the unfinished-warehouse stop fix and the three faults found by the bot are in it.
