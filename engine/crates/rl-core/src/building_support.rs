@@ -118,6 +118,15 @@ pub fn calcul_reparation(m: &mut MemoriaJogo, structure: u16) -> Result<()> {
             }
             return Ok(());
         }
+        // Port deviation (player report, 2027-01-01). The repair steps past 100 *
+        // maximum, so life usually ends above the maximum. 0x449cef lets the flyer
+        // climb only when life equals the maximum: above it, the original starts
+        // and ends this repair forever and the helicopter never leaves. Kinds
+        // 11..15 write the maximum back at their exit; kind 16 now does too.
+        let maximum = m.u16(0x4965b6 + 50 * u32::from(m.u8(u + 1)?))?;
+        if m.u16(u + 0x9a)? > maximum {
+            m.set_u16(u + 0x9a, maximum)?;
+        }
         if m.u8(u + 0xda)? == 5 {
             return reset_after_repair(m, r);
         }
@@ -453,4 +462,59 @@ pub fn add_mana(m: &mut MemoriaJogo, unit: u16, amount: u8) -> Result<()> {
         m.set_u8(u + 0xda, (bonus as u8).wrapping_add(10))?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const UNITS: u32 = 0x00d0_0000;
+    const SITE: u32 = 0x49a0c8;
+
+    /// A heliport (structure 0, owner 0) whose repair of unit 0, a helicopter,
+    /// has just reached `life`.
+    fn repaired(life: u16, bombs: u8) -> MemoriaJogo {
+        let mut m = MemoriaJogo::from_blocks([
+            (0x4e19a0, UNITS.to_le_bytes().to_vec()),
+            (UNITS, vec![0; 276]),
+            (SITE, vec![0; 276]),
+            (0x4965ac, vec![0; 26 * 50]),
+            (0x508f7c, 1u32.to_le_bytes().to_vec()),
+            (0x4e2ea8, vec![0; 32]),
+        ])
+        .unwrap();
+        m.set_u16(0x4965b6 + 50 * 16, 100).unwrap();
+        m.set_u8(UNITS + 1, 16).unwrap();
+        m.set_u8(UNITS + 2, 13).unwrap();
+        m.set_u16(UNITS + 0x9a, life).unwrap();
+        m.set_u8(UNITS + 0xda, bombs).unwrap();
+        m.set_u8(SITE + 5, 4).unwrap();
+        m.set_u8(SITE + 8, 18).unwrap();
+        m.set_u8(SITE + 0x74, 1).unwrap();
+        m.set_u8(SITE + 0x7a, 1).unwrap();
+        m.set_u8(SITE + 0x7b, 16).unwrap();
+        m.set_u32(SITE + 0x8c, 100 * u32::from(life)).unwrap();
+        m
+    }
+
+    #[test]
+    fn a_helicopter_leaves_the_heliport_repair_at_its_maximum_life() {
+        for life in 100..=103 {
+            let mut m = repaired(life, 5);
+            calcul_reparation(&mut m, 0).unwrap();
+            // 0x449cef compares for equality: only this life takes off.
+            assert_eq!(m.u16(UNITS + 0x9a).unwrap(), 100);
+            assert_eq!(m.u8(SITE + 0x74).unwrap(), 0);
+            assert_eq!(m.u8(SITE + 0x7b).unwrap(), 0xff);
+        }
+    }
+
+    #[test]
+    fn a_helicopter_short_of_bombs_still_waits_for_stone() {
+        let mut m = repaired(102, 2);
+        calcul_reparation(&mut m, 0).unwrap();
+        assert_eq!(m.u16(UNITS + 0x9a).unwrap(), 100);
+        assert_eq!(m.u8(UNITS + 0xda).unwrap(), 2);
+        assert_eq!(m.u8(SITE + 0x74).unwrap(), 1);
+    }
 }

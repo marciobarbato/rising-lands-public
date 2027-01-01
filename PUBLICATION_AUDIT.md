@@ -1056,3 +1056,25 @@ The release `v0.1.0-beta.12` is tagged on the commit that carries this entry. As
 
 Docs (`README.md`, `README.en.md`, `docs/ROADMAP.md`, `windows/README.md`, `docs/WINDOWS_CLIENT.md`): beta 12 is the
 current release; the unfinished-warehouse stop fix and the three faults found by the bot are in it.
+
+### 2027-01-01 (third): private `main` — a repaired helicopter always leaves the heliport (player report)
+
+Previous synchronisation: public `b833b6a` (source identical to `febe8c2`).
+
+Copied (path-mapped: `motor/` → `engine/`):
+
+| Private change | Public files |
+|---|---|
+| `7e0fe078` The heliport repair usually ends above the maximum life, and the original lets the flyer climb only when life equals the maximum (0x449cef), so the helicopter stayed on the heliport forever. Life is now set to the maximum when the repair ends. Deviation from the original, which has the same fault. Player report (public beta 12, MONDE19). Two new unit tests | `engine/crates/rl-core/src/building_support.rs` |
+
+Left out, and why:
+
+| Left out | Reason |
+|---|---|
+| `motor/HANDOFF.md` | Internal notes (section 2) |
+
+No game data is added. Checked in this repository's tree (MacBook): `cargo fmt --all --check`, `cargo clippy`,
+`cargo test --workspace` in `engine/` (138 passed, 11 ignored), `macos/tests/run.sh`, `windows/build.sh test` (mingw x64).
+In the private repository: `validate.sh` (in `workstream.py integrate` for maintenance), a helicopter sent to a heliport
+on MONDE19 with every starting life from 1 to 99 and a full crew (24 took off before, 99 now), and 42 cases with smaller
+crews (21 before, 42 now).
