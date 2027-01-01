@@ -8,7 +8,7 @@ Estado em 2026-11-14. / State on 2026-11-14.
 |---|---|---|---|
 | Cliente Windows: jogo, menus, saves, Opções / Windows client: game, menus, saves, Options | Feito; na beta 1 / Done; in beta 1 | [#1](https://github.com/marciobarbato/rising-lands-public/issues/1) (fechada / closed) | — |
 | Windows: build MSVC x64 / MSVC x64 build | Feito; só x86-64 desde 2026-11-14 (as pré-alfas 1 a 3 tinham ARM64); sem assinatura de código, por decisão / Done; x86-64 only since 2026-11-14 (pre-alphas 1 to 3 had ARM64); no code signing, by decision | — | — |
-| Beta: teste público (macOS e Windows; beta 10 atual) / Beta: public test (macOS and Windows; beta 10 current) | Aberto desde 2026-11-14 / Open since 2026-11-14 | [#10](https://github.com/marciobarbato/rising-lands-public/issues/10) | **Bem-vinda: jogar, Windows num PC de verdade, outros CDs / Welcome: play, Windows on a real PC, other CDs** |
+| Beta: teste público (macOS e Windows; beta 11 atual) / Beta: public test (macOS and Windows; beta 11 current) | Aberto desde 2026-11-14 / Open since 2026-11-14 | [#10](https://github.com/marciobarbato/rising-lands-public/issues/10) | **Bem-vinda: jogar, Windows num PC de verdade, outros CDs / Welcome: play, Windows on a real PC, other CDs** |
 | Windows: teste num PC de verdade / test on a real PC | Fica com a comunidade / Left to the community | [#10](https://github.com/marciobarbato/rising-lands-public/issues/10) (#6 fechada / closed) | **Bem-vinda / Welcome** |
 | Windows: áudio, música do CD, FLC, filmes / audio, CD music, FLC, movies | Feito; na beta 1 / Done; in beta 1 | [#4](https://github.com/marciobarbato/rising-lands-public/issues/4) (fechada / closed) | Testar num PC / Test on a PC (#10) |
 | Volume a cada quadro (PostVolume 0x45448a), som dos filmes no volume da música (Windows) / Per-frame volume (PostVolume 0x45448a), movie sound at the music level (Windows) | Feito; na beta 2 / Done; in beta 2 | — | — |
@@ -18,6 +18,7 @@ Estado em 2026-11-14. / State on 2026-11-14.
 | Paradas da IA em listas de grupo que dão a volta (iagWarAffecteEnnemy e outras três) / AI stops on group lists that loop back (iagWarAffecteEnnemy and three more) | Feito; na beta 6 / Done; in beta 6 | — | — |
 | Unidade da IA em dois grupos (iagWarAffecteEnnemy cyclic group list, arqueiros); grupos com donos misturados / AI unit in two groups (iagWarAffecteEnnemy cyclic group list, archers); mixed-owner groups | Feito; na beta 7 / Done; in beta 7 | — | — |
 | Saco de recursos sem lugar no mapa (SacDepot repeated-cell retry, ao destruir cavernas) / Resource sack with no room on the map (SacDepot repeated-cell retry, while destroying caves) | Feito; na beta 8 / Done; in beta 8 | — | — |
+| Parada ao instalar mina terrestre (AffVegetTerrain) / Stop when laying a land mine (AffVegetTerrain) | Feito; na beta 11 / Done; in beta 11 | — | — |
 | Roubo de tecnologia em qualquer ramo em que o inimigo esteja à frente, com aviso (mudança de regra) / Technology theft from any branch where the enemy is ahead, with a message (rule change) | Feito; na beta 10 / Done; in beta 10 | — | — |
 | Tecla E (alimentar as unidades) e parada da barra de vida depois do heliporto (AffInfoSelection) / E key (feed the units) and the health-bar stop after a heliport repair (AffInfoSelection) | Feito; na beta 9 / Done; in beta 9 | — | — |
 | Windows: menu Jogo, gerenciador de partidas salvas, salvamento automático, bandeirinhas da fila, DPI, ícone original, reimportar o CD / Jogo menu, saved-games manager, periodic autosave, order queue flags, DPI, original icon, CD re-import | Feito; na beta 1 / Done; in beta 1 | [#1](https://github.com/marciobarbato/rising-lands-public/issues/1) (fechada / closed) | — |
@@ -76,6 +77,9 @@ macOS.
   de jogador). Um colono da IA podia ficar em dois grupos ao mesmo tempo, uma corrida do próprio original; agora ele
   sai do grupo antigo antes de entrar no novo, e uma lista que dá voltas sem progresso não para mais o jogo. Um grupo
   da IA também não recebe mais unidades de outro jogador. Também no macOS.
+- **Na beta 11:** instalar uma mina terrestre com o Bombardeiro não para mais o jogo ("AffVegetTerrain object code 70
+  outside validated catalog"). Faltava desenhar a mina; agora ela aparece como no original, só para o dono. Relato de
+  jogador; também no macOS.
 - **Na beta 10:** roubar tecnologia com o arqueiro vale em qualquer ramo em que o inimigo esteja à frente, e o jogo
   avisa quando não há nada para roubar. O original só compara o ramo que o inimigo está pesquisando naquele momento e
   perde o arqueiro sem aviso; a mudança é proposital. Relato de jogador; também no macOS.
@@ -89,7 +93,7 @@ macOS.
   cada build estão no CI e nas notas da release.
 - **Testar num PC com Windows real ([#10](https://github.com/marciobarbato/rising-lands-public/issues/10)):** o autor
   não vai testar no Windows, então isso fica com a comunidade. O CI só compila e roda testes sem o CD; até
-  agora um jogador relatou partidas no Windows (campanha até a missão 12). Baixe a beta 10 em
+  agora um jogador relatou partidas no Windows (campanha até a missão 12). Baixe a beta 11 em
   [Releases](https://github.com/marciobarbato/rising-lands-public/releases) e conte na issue o que funcionou.
 - **Atalhos modernos, configurar teclas e caminhos melhores no host
   ([#7](https://github.com/marciobarbato/rising-lands-public/issues/7), fechada):** feitos, com os
@@ -173,6 +177,9 @@ The client is in [`windows/`](../windows/README.md): Win32 + GDI in C, with the 
   report). An AI colonist could end up in two groups at once, a race in the original itself; it now leaves its old
   group before joining the new one, and a list that loops without progress no longer stops the game. An AI group also
   no longer takes another player's units. On macOS too.
+- **In beta 11:** laying a land mine with the Bombardeiro no longer stops the game ("AffVegetTerrain object code 70
+  outside validated catalog"). The mine was never drawn; it now shows as in the original, only to its owner. A player
+  report; on macOS too.
 - **In beta 10:** stealing technology with the archer works for any branch where the enemy is ahead, and the game says
   when there is nothing to steal. The original only compares the branch the enemy is researching at that moment and
   loses the archer with no message; the change is deliberate. A player report; on macOS too.
@@ -186,7 +193,7 @@ The client is in [`windows/`](../windows/README.md): Win32 + GDI in C, with the 
   CI and in the release notes.
 - **Test on a real Windows PC ([#10](https://github.com/marciobarbato/rising-lands-public/issues/10)):** the author will
   not test on Windows, so this is left to the community. CI only builds and runs tests without the CD; so far
-  one player has reported playing on Windows (the campaign up to mission 12). Download beta 10 from
+  one player has reported playing on Windows (the campaign up to mission 12). Download beta 11 from
   [Releases](https://github.com/marciobarbato/rising-lands-public/releases) and say on the issue what worked.
 - **Modern shortcuts, key dialog and better paths in the host
   ([#7](https://github.com/marciobarbato/rising-lands-public/issues/7), closed):** done, with the

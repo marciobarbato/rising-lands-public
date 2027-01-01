@@ -999,3 +999,18 @@ No game data is added. Checked in this repository's tree (Mac mini): `cargo fmt 
 `cargo test --release` in `engine/` with `RL_CD_ROOT` (133 passed, 11 ignored), `macos/tests/run.sh`, `windows/build.sh test` (mingw x64).
 In the private repository: `validate.sh` (in `workstream.py integrate` for maintenance), 528 mine drawings compared with
 the original executable (every pixel equal), and the reported clicks replayed on mission 18: the stop before, none now.
+
+### 2026-12-31 (second): docs only — beta 11 (public test)
+
+Previous synchronisation: public `b1523a5`. No engine, macOS or Windows source changed since then.
+
+The release `v0.1.0-beta.11` is tagged on the commit that carries this entry. Assets:
+- `RisingLands-macOS-b1523a5.dmg`: built on the MacBook from `b1523a5` with `./build-macos.sh`, Developer ID
+  (TF3GU6U7H8), hardened runtime; app notarized (`6f19ba07-…`, Accepted) and stapled, dmg signed, notarized
+  (`0f93cdda-…`, Accepted) and stapled; `stapler validate` and `spctl` accepted (Notarized Developer ID), SHA-256
+  `5f15339760e8c88d0a1113671818ab0ce360fc606b924958f34ee1e0fc00935c`.
+- `RisingLands-windows-x86_64.exe` (+ `.sha256`): public CI run 53069500616 (job `mingw-x64`) from `b1523a5`,
+  SHA-256 `b0703dde2c04d8e072ad5c977ee78e79840d01f62ee02a9d6e3bf81e8044f945`.
+
+Docs (`README.md`, `README.en.md`, `docs/ROADMAP.md`, `windows/README.md`, `docs/WINDOWS_CLIENT.md`): beta 11 is the
+current release; the land mine stop fix is in it.
