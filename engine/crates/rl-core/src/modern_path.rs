@@ -490,8 +490,14 @@ fn plan(m: &mut MemoriaJogo, i: u32) -> Result<u32> {
         m.set_u8(u + 0x88, 3)?;
         return Ok(0);
     }
+    let goal = m.u16(u + 0x7e)?;
+    if goal & 255 >= m.u16(0x497168)? || goal >> 8 >= m.u16(0x49716a)? {
+        // No such cell, usually 0xffff ("none found"). CheminCalcul finds no
+        // path either (destination 0xffff) and the unit stays where it is.
+        return settle(m, i);
+    }
     let v = mover(m, i)?;
-    let p = search(m, &v, m.u16(u + 8)?, m.u16(u + 0x7e)?)?;
+    let p = search(m, &v, m.u16(u + 8)?, goal)?;
     m.path_searches += p.expansions.max(SEARCH_MIN);
     if p.cells.is_empty() {
         return settle(m, i);
@@ -884,6 +890,17 @@ mod tests {
         // Shortest 8-connected detour under the wall end at (8, 13).
         assert_eq!(p.cells.len(), 22);
         assert!(p.cells.contains(&(8 + 13 * 256)));
+    }
+
+    #[test]
+    fn a_goal_outside_the_map_leaves_the_unit_where_it_is() {
+        for goal in [(255, 255), (W, 2), (2, W)] {
+            let mut m = world(&[]);
+            place(&mut m, 0, 0, (2, 3), goal);
+            plan(&mut m, 0).unwrap();
+            assert_eq!(m.u16(UNITS + 0x7e).unwrap(), 2 + 3 * 256);
+            assert_eq!(m.u16(ROUTES).unwrap(), 0);
+        }
     }
 
     #[test]

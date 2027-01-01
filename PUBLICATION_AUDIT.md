@@ -1014,3 +1014,30 @@ The release `v0.1.0-beta.11` is tagged on the commit that carries this entry. As
 
 Docs (`README.md`, `README.en.md`, `docs/ROADMAP.md`, `windows/README.md`, `docs/WINDOWS_CLIENT.md`): beta 11 is the
 current release; the land mine stop fix is in it.
+
+### 2027-01-01: private `main` — four faults found by a bot, one of them also reported by a player
+
+Previous synchronisation: public `35736b0` (source identical to `b1523a5`).
+
+Copied (path-mapped: `motor/` → `engine/`):
+
+| Private change | Public files |
+|---|---|
+| `2ef792af`, `96a91846` A warehouse (CAVE) under construction that belongs to an AI clan no longer stops the game (`AffGame` 0x407dd3). A site is neutral; when its builder dies, an AI colonist can move into it unfinished. Also a player report (public beta 11, MONDE19: a helicopter attacks the builder) | `engine/crates/rl-core/src/frame_input.rs` |
+| `2ef792af` Arming the Nova near the right or bottom edge keeps the view inside the map. Deviation from 0x4265fd, which limits the view by 256 and stores the vertical limit in the horizontal word. New unit test | `engine/crates/rl-core/src/player_spy.rs` |
+| `2ef792af` Better paths: a destination outside the map leaves the unit in place instead of a panic. New unit test | `engine/crates/rl-core/src/modern_path.rs` |
+| `2ef792af` AI rule 1038: no division by zero for an attack group with no force (the original dies there). New unit test | `engine/crates/rl-core/src/frame_tasks.rs` |
+
+Left out, and why:
+
+| Left out | Reason |
+|---|---|
+| `motor/HANDOFF.md` | Internal notes (section 2) |
+| `motor/crates/rl-core/src/bin/action_bot.rs`, `motor/ACTION_BOT.md` | Private research bot (`bin/` is not published) |
+
+No game data is added. Checked in this repository's tree (Mac mini): `cargo fmt --all --check`, `cargo clippy`,
+`cargo test --release` in `engine/` with `RL_CD_ROOT` (136 passed, 11 ignored), `macos/tests/run.sh`, `windows/build.sh test` (mingw x64).
+In the private repository: `validate.sh` (in `workstream.py integrate` for maintenance), 598 drawings of the unfinished
+warehouse compared with the original executable (pixels and world equal), a game where the stop happens by itself
+(MONDE20: stop at frame 1487 before, 20,000 frames now), the reported attack set up by hand on MONDE19, and the bot on
+38 stages at three technology levels (2.18 million frames, no stop).

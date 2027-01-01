@@ -575,11 +575,16 @@ pub(crate) fn display_effects_for(m: &mut MemoriaJogo, flips: u32, affgame: bool
         // collapse jitters of an uninhabited CAVE are published by the renderer
         // like the other facades. Owned CAVEs (owners 0..4) in modes 3..5 draw the
         // inhabited body or the uninhabited one, both with their own renderer stops.
+        // A site is neutral until someone moves in. When its builder dies, an AI
+        // colonist can move into the unfinished CAVE, which is then owned in a
+        // construction mode: that body (4099a6) never reads the owner, and is native-proven for owners 0..4 on two AI sites (MONDE09,
+        // MONDE20: 598 draws, pixels and world equal).
         let checked_cave = collapsing_cave
             || kind == 3
                 && (state != 3 || scene_profile)
                 && (m.u8(r + 4)? == 200 && m.u16(r + 10)? <= 100
-                    || m.u8(r + 4)? <= 4 && matches!(state, 3..=5));
+                    || m.u8(r + 4)? <= 4
+                        && (matches!(state, 3..=5) || scene_profile && m.u16(r + 10)? <= 100));
         single_cave &= checked_cave;
         // AffBatiments dispatches each facade independently. These existing
         // non-collapse bodies have no gameplay writes; their pixels/clip and

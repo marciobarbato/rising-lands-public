@@ -213,30 +213,25 @@ pub fn state23(m: &mut MemoriaJogo, u: u16) -> Result<()> {
     spent(m, u)
 }
 
-/// BatimentRecentreSurCase 0x4265fd(AX cell). The vertical clamp stores into
-/// the horizontal scroll word 0x508720 and leaves 0x508722 unchanged, as the
-/// native code does.
+/// BatimentRecentreSurCase 0x4265fd(AX cell): centres the view on the cell.
+///
+/// Port deviation: the original limits both axes to 256 minus half a view, not
+/// to the map minus the view, and its vertical limit is stored in the
+/// horizontal scroll word. Near the right or bottom edge the view then leaves
+/// the map, which the original draws from whatever follows and this port
+/// refuses to (0x41068e). The view is kept inside the map, as
+/// MiniMapGetCenterSelect 0x46a273 does; anywhere else the result is the same.
 pub fn recentre(m: &mut MemoriaJogo, cell: u32) -> Result<()> {
     let cell = cell & 65535;
-    let (x, y) = (cell % 256, cell / 256);
-    let half = m.w(0x508724)? / 2;
-    let nx = x.wrapping_sub(half);
-    if (nx as u16 as i16) < 0 {
-        m.sw(0x508720, 0)?;
-    } else if i32::from(nx as u16 as i16) > 256 - half as i32 {
-        m.sw(0x508720, 0x100u32.wrapping_sub(half))?;
-    } else {
-        m.sw(0x508720, nx & 65535)?;
+    for (scroll, view, map, at) in [
+        (0x508720, 0x508724, 0x497168, cell % 256),
+        (0x508722, 0x508726, 0x49716a, cell / 256),
+    ] {
+        let view = m.w(view)?;
+        let last = m.w(map)?.saturating_sub(view);
+        m.sw(scroll, at.saturating_sub(view / 2).min(last))?;
     }
-    let half = m.w(0x508726)? / 2;
-    let ny = y.wrapping_sub(half);
-    if (ny as u16 as i16) < 0 {
-        m.sw(0x508722, 0)
-    } else if i32::from(ny as u16 as i16) > 256 - half as i32 {
-        m.sw(0x508720, 0x100u32.wrapping_sub(half))
-    } else {
-        m.sw(0x508722, ny & 65535)
-    }
+    Ok(())
 }
 
 /// BatimentNovaPrete 0x4266bc: structure byte +0x104 equals 3.
@@ -263,4 +258,29 @@ pub fn launch_nova(m: &mut MemoriaJogo, p: u32, target: u32) -> Result<()> {
     m.sb(a + 0x7a, 0)?;
     m.sb(a + 0x104, 0)?;
     m.sd(a + 0x108, 1)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn centring_keeps_the_view_inside_the_map() {
+        let word = |v: u16| v.to_le_bytes().to_vec();
+        let view = |x: u32, y: u32| {
+            let mut m = MemoriaJogo::from_blocks([
+                (0x508720, [word(3), word(4), word(25), word(17)].concat()),
+                (0x497168, [word(160), word(128)].concat()),
+            ])
+            .unwrap();
+            recentre(&mut m, x + 256 * y).unwrap();
+            (m.w(0x508720).unwrap(), m.w(0x508722).unwrap())
+        };
+        // Away from the edges: the original's cell minus half a view.
+        assert_eq!(view(80, 60), (68, 52));
+        assert_eq!(view(2, 3), (0, 0));
+        // The original left (144, 4) and (68, 119) here.
+        assert_eq!(view(156, 60), (135, 52));
+        assert_eq!(view(80, 127), (68, 111));
+    }
 }

@@ -191,6 +191,11 @@ pub fn operation(
         } else {
             0
         }),
+        // I_PourcentageAB. Port deviation: with b = 0 the original divides by
+        // zero and dies. Rule 1038 asks how much of an attack group's force
+        // (b) is in the zone (a) and, unlike rule 838, does not first check for
+        // a group with no force left: none of it is.
+        0x4812d0 if a[1] == 0 => Ok(0),
         0x4812d0 => Ok(div(a[0], a[1], address)?.wrapping_mul(100)),
         0x4812f4 => Ok(a[0]),
         0x4812f7 => Ok(u32::from(m.u8(0x496fe4)?)),
@@ -358,5 +363,20 @@ pub fn call(m: &mut MemoriaJogo, name: &str, a: &[u32]) -> Result<u32> {
         }
         "RaidRule" => operation(m, a[0], &a[3..], a[1], a[2]),
         _ => Err(error("unknown task provider", 0x47d314)),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_group_with_no_force_is_nowhere_in_the_zone() {
+        let mut m = MemoriaJogo::default();
+        let mut percent = |a: u32, b: u32| operation(&mut m, 0x4812d0, &[a, b], 1, 0).unwrap();
+        // The original's order: the quotient first, then times 100.
+        assert_eq!(percent(9, 4), 200);
+        assert_eq!(percent(3, 4), 0);
+        assert_eq!(percent(0, 0), 0);
     }
 }
