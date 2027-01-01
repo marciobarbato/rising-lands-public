@@ -977,3 +977,25 @@ The release `v0.1.0-beta.10` is tagged on the commit that carries this entry. As
 
 Docs (`README.md`, `README.en.md`, `docs/ROADMAP.md`, `windows/README.md`, `docs/WINDOWS_CLIENT.md`): beta 10 is the
 current release; the technology theft rule change is in it, named as a deliberate difference from the original.
+
+### 2026-12-31: private `main` — the land mine is drawn
+
+Previous synchronisation: public `2d0ac07` (source identical to `e0daee1`).
+
+Copied (path-mapped: `motor/` → `engine/`):
+
+| Private change | Public files |
+|---|---|
+| `bcbc5a42` Player report (public beta 10, MONDE18): laying a land mine with the Bombardeiro stops the game with "AffVegetTerrain object code 70 outside validated catalog". The order was ported, its drawing was not. Port of 0x410431..0x4104aa: only the owner sees the mine, sprite 0x2375 + ((cell + tick) & 15), with a shadow on unlit terrain. New unit test | `engine/crates/rl-core/src/` (`render_scene.rs`, `render.rs`) |
+
+Left out, and why:
+
+| Left out | Reason |
+|---|---|
+| `motor/HANDOFF.md` | Internal notes (section 2) |
+| The `hd` field in the new unit test | The 2x mirror it belongs to is not in this repository |
+
+No game data is added. Checked in this repository's tree (Mac mini): `cargo fmt --all --check`, `cargo clippy`,
+`cargo test --release` in `engine/` with `RL_CD_ROOT` (133 passed, 11 ignored), `macos/tests/run.sh`, `windows/build.sh test` (mingw x64).
+In the private repository: `validate.sh` (in `workstream.py integrate` for maintenance), 528 mine drawings compared with
+the original executable (every pixel equal), and the reported clicks replayed on mission 18: the stop before, none now.

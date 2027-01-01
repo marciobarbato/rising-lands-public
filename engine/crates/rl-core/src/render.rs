@@ -366,6 +366,7 @@ impl Renderer {
         c.object(
             r.eax as i16 as i32,
             r.edx as i16 as i32,
+            cell,
             m.u8(m.u32(0x507d74)? + cell)?,
             m.u8(m.u32(0x507dac)? + cell)?,
             m.u8(m.u32(0x507d78 + 4 * camera)? + cell)?,
@@ -1030,5 +1031,66 @@ mod tests {
         assert_eq!(c.surface[800], 252);
         c.raster(1, 0, -1, 0, 0, [1, 0, 799, 599]).unwrap();
         assert_eq!(&c.surface[..2], &[0, 4]);
+    }
+    #[test]
+    fn a_land_mine_is_drawn_for_its_owner_only() {
+        let assets = Assets {
+            sprites: vec![
+                Sprite {
+                    width: 1,
+                    height: 1,
+                    pixels: vec![9],
+                    mask: vec![255],
+                    raw: vec![],
+                };
+                0x2385
+            ],
+            palette: [0; 768],
+            shadow: std::array::from_fn(|i| 255 - i as u8),
+            light: std::array::from_fn(|i| i as u8),
+        };
+        let m = MemoriaJogo::from_blocks([(0x508f7c, 0x1_000eu32.to_le_bytes().to_vec())]).unwrap();
+        // (owner, discovery, light, sprite layer) -> blits (address, arguments).
+        let draw = |aux: u8, discovery: u8, light: u8, sprites: bool| {
+            let mut pixels = vec![7; 480000];
+            let mut cache = Cache {
+                keys: vec![0; 1024],
+                raw: vec![0; 270336],
+                cursor: 0,
+            };
+            let (mut background, mut text_boundaries) = (None, None);
+            let mut c = Context {
+                background: &mut background,
+                text_boundaries: &mut text_boundaries,
+                text_checked: 0,
+                tick: None,
+                m: &m,
+                overrides: BTreeMap::new(),
+                surface: &mut pixels,
+                cache: &mut cache,
+                assets: &assets,
+                observations: vec![],
+                audit: true,
+                clip: [0, 0, 799, 599],
+                camera: 1,
+            };
+            // Cell 0x2013 + tick 0x1000e: frame (3 + 14) & 15 = 1.
+            c.object(64, 32, 0x2013, 70, aux, discovery, light, sprites)
+                .unwrap();
+            assert!(c.overrides.is_empty());
+            c.observations
+                .iter()
+                .map(|o| (o.address, o.args[..4].to_vec()))
+                .collect::<Vec<_>>()
+        };
+        let at = vec![72, 40, 0x2376, 1];
+        assert_eq!(draw(1, 0, 0, false), [(0x45b247, at.clone())]);
+        assert_eq!(
+            draw(1, 0, 16, false),
+            [(0x45b247, at.clone()), (0x45b796, at)]
+        );
+        assert!(draw(0, 0, 0, false).is_empty());
+        assert!(draw(1, 1, 0, false).is_empty());
+        assert!(draw(1, 0, 0, true).is_empty());
     }
 }

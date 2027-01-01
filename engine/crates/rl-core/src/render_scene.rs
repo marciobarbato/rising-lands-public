@@ -116,6 +116,7 @@ impl Context<'_> {
                 self.object(
                     col * 32,
                     row * 32,
+                    cell as u32,
                     objects[cell],
                     aux[cell],
                     discovery[cell],
@@ -191,6 +192,7 @@ impl Context<'_> {
                     self.object(
                         x,
                         y,
+                        cell as u32,
                         objects[cell],
                         aux[cell],
                         discovery[cell],
@@ -364,6 +366,7 @@ impl Context<'_> {
         &mut self,
         x: i32,
         y: i32,
+        cell: u32,
         code: u8,
         aux: u8,
         discovery: u8,
@@ -454,6 +457,21 @@ impl Context<'_> {
         // The same silhouette remaps the destination only on unlit terrain.
         if matches!(code, 23..=26) {
             let id = 0x2385 + 16 * u32::from(code - 23) + u32::from(aux);
+            self.bob(x, y, id, true, None)?;
+            if !lit {
+                self.shadow(x, y, id, false)?;
+            }
+            return Ok(());
+        }
+        // Intact 0x410431..0x4104aa: a land mine (TerrainPoseMine 0x475431). The
+        // aux byte is its owner, and only that player sees it. The frame
+        // follows the low nibble of cell + game tick.
+        if code == 70 {
+            if u32::from(aux) != self.camera {
+                return Ok(());
+            }
+            let id = 0x2375 + (cell.wrapping_add(self.u32(0x508f7c)?) & 15);
+            let (x, y) = (i16(x + 8), i16(y + 8));
             self.bob(x, y, id, true, None)?;
             if !lit {
                 self.shadow(x, y, id, false)?;
