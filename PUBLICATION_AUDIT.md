@@ -1078,3 +1078,18 @@ No game data is added. Checked in this repository's tree (MacBook): `cargo fmt -
 In the private repository: `validate.sh` (in `workstream.py integrate` for maintenance), a helicopter sent to a heliport
 on MONDE19 with every starting life from 1 to 99 and a full crew (24 took off before, 99 now), and 42 cases with smaller
 crews (21 before, 42 now).
+
+### 2027-01-01 (fourth): docs only — beta 13 (public test)
+
+Previous synchronisation: public `a064e7e`. No engine, macOS or Windows source changed since then.
+
+The release `v0.1.0-beta.13` is tagged on the commit that carries this entry. Assets:
+- `RisingLands-macOS-a064e7e.dmg`: app built on the Mac mini from `a064e7e` with `./build-macos.sh`, then signed on the
+  MacBook with Developer ID (TF3GU6U7H8), hardened runtime; app notarized (`f023fdb9-…`, Accepted) and stapled, dmg
+  signed, notarized (`43740019-…`, Accepted) and stapled; `stapler validate` and `spctl` accepted (Notarized Developer
+  ID), SHA-256 `5a1f27f2b1cfb7980664b35a0075a836d52b93ee80a3ed83e3d1772a2ec90c5e`.
+- `RisingLands-windows-x86_64.exe` (+ `.sha256`): public CI run 53179776272 (job `mingw-x64`) from `a064e7e`,
+  SHA-256 `4c96406e3944cc4390fa123bdb432e67f40098af0f6d923f37067e1648d6c6a4`.
+
+Docs (`README.md`, `README.en.md`, `docs/ROADMAP.md`, `windows/README.md`, `docs/WINDOWS_CLIENT.md`): beta 13 is the
+current release; the fix for the helicopter stuck on the heliport is in it.
