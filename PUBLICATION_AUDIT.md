@@ -1116,3 +1116,18 @@ No game data is added. Checked in this repository's tree (MacBook): `cargo fmt -
 In the private repository: `validate.sh` (in `workstream.py integrate` for maintenance), every AI builder attacked in 24
 games on 16 stages (outside MONDE08, 142 of 145 sites occupied unfinished before, 0 of 159 now), and worlds damaged on
 the old engine and continued on the new one. Kept as in the original: a clan's first sanctuary (MONDE08).
+
+### 2027-01-02 (second): docs only — beta 14 (public test)
+
+Previous synchronisation: public `8d5998b`. No engine, macOS or Windows source changed since then.
+
+The release `v0.1.0-beta.14` is tagged on the commit that carries this entry. Assets:
+- `RisingLands-macOS-8d5998b.dmg`: app built on the Mac mini from `8d5998b` with `./build-macos.sh`, then signed on the
+  MacBook with Developer ID (TF3GU6U7H8), hardened runtime; app notarized (`6c73bf10-…`, Accepted) and stapled, dmg
+  signed, notarized (`d54221e7-…`, Accepted) and stapled; `stapler validate` and `spctl` accepted (Notarized Developer
+  ID), SHA-256 `087b4bf9ff439661beea2f0d14dfdfdafcf71f33640e969af8c82d28c0ff0a85`.
+- `RisingLands-windows-x86_64.exe` (+ `.sha256`): public CI run 53312488298 (job `mingw-x64`) from `8d5998b`,
+  SHA-256 `87dd02c19b30bd6bd090c7192b2e709690539282be9ab6658112d7815bd15e65`.
+
+Docs (`README.md`, `README.en.md`, `docs/ROADMAP.md`, `windows/README.md`, `docs/WINDOWS_CLIENT.md`): beta 14 is the
+current release; the mine stop fix on mission 20 and the AI finishing its buildings are in it.

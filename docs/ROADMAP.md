@@ -8,7 +8,7 @@ Estado em 2026-11-14. / State on 2026-11-14.
 |---|---|---|---|
 | Cliente Windows: jogo, menus, saves, Opções / Windows client: game, menus, saves, Options | Feito; na beta 1 / Done; in beta 1 | [#1](https://github.com/marciobarbato/rising-lands-public/issues/1) (fechada / closed) | — |
 | Windows: build MSVC x64 / MSVC x64 build | Feito; só x86-64 desde 2026-11-14 (as pré-alfas 1 a 3 tinham ARM64); sem assinatura de código, por decisão / Done; x86-64 only since 2026-11-14 (pre-alphas 1 to 3 had ARM64); no code signing, by decision | — | — |
-| Beta: teste público (macOS e Windows; beta 13 atual) / Beta: public test (macOS and Windows; beta 13 current) | Aberto desde 2026-11-14 / Open since 2026-11-14 | [#10](https://github.com/marciobarbato/rising-lands-public/issues/10) | **Bem-vinda: jogar, Windows num PC de verdade, outros CDs / Welcome: play, Windows on a real PC, other CDs** |
+| Beta: teste público (macOS e Windows; beta 14 atual) / Beta: public test (macOS and Windows; beta 14 current) | Aberto desde 2026-11-14 / Open since 2026-11-14 | [#10](https://github.com/marciobarbato/rising-lands-public/issues/10) | **Bem-vinda: jogar, Windows num PC de verdade, outros CDs / Welcome: play, Windows on a real PC, other CDs** |
 | Windows: teste num PC de verdade / test on a real PC | Fica com a comunidade / Left to the community | [#10](https://github.com/marciobarbato/rising-lands-public/issues/10) (#6 fechada / closed) | **Bem-vinda / Welcome** |
 | Windows: áudio, música do CD, FLC, filmes / audio, CD music, FLC, movies | Feito; na beta 1 / Done; in beta 1 | [#4](https://github.com/marciobarbato/rising-lands-public/issues/4) (fechada / closed) | Testar num PC / Test on a PC (#10) |
 | Volume a cada quadro (PostVolume 0x45448a), som dos filmes no volume da música (Windows) / Per-frame volume (PostVolume 0x45448a), movie sound at the music level (Windows) | Feito; na beta 2 / Done; in beta 2 | — | — |
@@ -18,6 +18,8 @@ Estado em 2026-11-14. / State on 2026-11-14.
 | Paradas da IA em listas de grupo que dão a volta (iagWarAffecteEnnemy e outras três) / AI stops on group lists that loop back (iagWarAffecteEnnemy and three more) | Feito; na beta 6 / Done; in beta 6 | — | — |
 | Unidade da IA em dois grupos (iagWarAffecteEnnemy cyclic group list, arqueiros); grupos com donos misturados / AI unit in two groups (iagWarAffecteEnnemy cyclic group list, archers); mixed-owner groups | Feito; na beta 7 / Done; in beta 7 | — | — |
 | Saco de recursos sem lugar no mapa (SacDepot repeated-cell retry, ao destruir cavernas) / Resource sack with no room on the map (SacDepot repeated-cell retry, while destroying caves) | Feito; na beta 8 / Done; in beta 8 | — | — |
+| Parada com o mouse sobre uma mina na missão 20 / Stop with the mouse over a mine on mission 20 | Feito; na beta 14 / Done; in beta 14 | — | — |
+| A IA ocupava obras inacabadas / The AI moved into unfinished buildings | Feito; na beta 14 / Done; in beta 14 | — | — |
 | Helicóptero preso no heliporto depois do conserto / Helicopter stuck on the heliport after a repair | Feito; na beta 13 / Done; in beta 13 | — | — |
 | Parada com um Armazém inimigo inacabado na tela (AffGame); Nova perto da borda; caminhos melhores com destino fora do mapa; divisão por zero numa regra da IA / Stop with an unfinished enemy warehouse on screen (AffGame); Nova near the edge; better paths with a destination outside the map; division by zero in an AI rule | Feito; na beta 12 / Done; in beta 12 | — | — |
 | Parada ao instalar mina terrestre (AffVegetTerrain) / Stop when laying a land mine (AffVegetTerrain) | Feito; na beta 11 / Done; in beta 11 | — | — |
@@ -79,6 +81,8 @@ macOS.
   de jogador). Um colono da IA podia ficar em dois grupos ao mesmo tempo, uma corrida do próprio original; agora ele
   sai do grupo antigo antes de entrar no novo, e uma lista que dá voltas sem progresso não para mais o jogo. Um grupo
   da IA também não recebe mais unidades de outro jogador. Também no macOS.
+- **Na beta 14:** passar o mouse sobre a mina que sobra na missão 20 não para mais o jogo, e a IA termina as obras
+  antes de ocupá-las (mudança de regra em relação ao original). Relatos de jogador. Também no macOS.
 - **Na beta 13:** o helicóptero sempre sai do heliporto depois do conserto. No original, o conserto costuma passar um
   pouco da vida máxima e o helicóptero só levanta voo com a vida exatamente no máximo. Relato de jogador. Também no
   macOS.
@@ -102,7 +106,7 @@ macOS.
   cada build estão no CI e nas notas da release.
 - **Testar num PC com Windows real ([#10](https://github.com/marciobarbato/rising-lands-public/issues/10)):** o autor
   não vai testar no Windows, então isso fica com a comunidade. O CI só compila e roda testes sem o CD; até
-  agora os relatos de partidas no Windows são poucos (campanha até a missão 19). Baixe a beta 13 em
+  agora os relatos de partidas no Windows são poucos (campanha até a missão 20). Baixe a beta 14 em
   [Releases](https://github.com/marciobarbato/rising-lands-public/releases) e conte na issue o que funcionou.
 - **Atalhos modernos, configurar teclas e caminhos melhores no host
   ([#7](https://github.com/marciobarbato/rising-lands-public/issues/7), fechada):** feitos, com os
@@ -186,6 +190,8 @@ The client is in [`windows/`](../windows/README.md): Win32 + GDI in C, with the 
   report). An AI colonist could end up in two groups at once, a race in the original itself; it now leaves its old
   group before joining the new one, and a list that loops without progress no longer stops the game. An AI group also
   no longer takes another player's units. On macOS too.
+- **In beta 14:** moving the mouse over the mine left out on mission 20 no longer stops the game, and the AI finishes its
+  buildings before moving in (a rule change from the original). Player reports. On macOS too.
 - **In beta 13:** the helicopter always leaves the heliport after a repair. In the original, the repair usually goes a
   little past the maximum life, and the helicopter takes off only with its life exactly at the maximum. A player
   report. On macOS too.
@@ -209,7 +215,7 @@ The client is in [`windows/`](../windows/README.md): Win32 + GDI in C, with the 
   CI and in the release notes.
 - **Test on a real Windows PC ([#10](https://github.com/marciobarbato/rising-lands-public/issues/10)):** the author will
   not test on Windows, so this is left to the community. CI only builds and runs tests without the CD; so far
-  there are few reports of playing on Windows (the campaign up to mission 19). Download beta 13 from
+  there are few reports of playing on Windows (the campaign up to mission 20). Download beta 14 from
   [Releases](https://github.com/marciobarbato/rising-lands-public/releases) and say on the issue what worked.
 - **Modern shortcuts, key dialog and better paths in the host
   ([#7](https://github.com/marciobarbato/rising-lands-public/issues/7), closed):** done, with the
