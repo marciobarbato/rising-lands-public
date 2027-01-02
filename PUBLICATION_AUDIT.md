@@ -1093,3 +1093,26 @@ The release `v0.1.0-beta.13` is tagged on the commit that carries this entry. As
 
 Docs (`README.md`, `README.en.md`, `docs/ROADMAP.md`, `windows/README.md`, `docs/WINDOWS_CLIENT.md`): beta 13 is the
 current release; the fix for the helicopter stuck on the heliport is in it.
+
+### 2027-01-02: private `main` — the twenty-first mine of mission 20, and the AI finishes its buildings (player reports)
+
+Previous synchronisation: public `76c3d0b` (source identical to `a064e7e`).
+
+Copied (path-mapped: `motor/` → `engine/`):
+
+| Private change | Public files |
+|---|---|
+| `48638c93` MONDE20 draws 21 mines and the mine table holds 20. The cursor over the one left out, or a loaded builder going back to it, stopped the game (MineGetCapacite, 0x475541). It now holds nothing. Player report (MONDE20) | `engine/crates/rl-core/src/player_orders.rs`, `chain_work.rs`, `terrain_mine.rs` |
+| `48638c93` When its builder fled, the AI moved a colonist into the unfinished building for good (original rule). It now has the building finished first, and also finishes the ones it already occupies. Deviation from the original, decided after the same player's report | `engine/crates/rl-core/src/frame_tasks.rs`, `ai_kernels.rs`, `chain_repair.rs` |
+
+Left out, and why:
+
+| Left out | Reason |
+|---|---|
+| `motor/HANDOFF.md` | Internal notes (section 2) |
+
+No game data is added. Checked in this repository's tree (MacBook): `cargo fmt --all --check`, `cargo clippy`,
+`cargo test --workspace` in `engine/` with `RL_CD_ROOT` (141 passed, 11 ignored), `macos/tests/run.sh`, `windows/build.sh test` (mingw x64).
+In the private repository: `validate.sh` (in `workstream.py integrate` for maintenance), every AI builder attacked in 24
+games on 16 stages (outside MONDE08, 142 of 145 sites occupied unfinished before, 0 of 159 now), and worlds damaged on
+the old engine and continued on the new one. Kept as in the original: a clan's first sanctuary (MONDE08).

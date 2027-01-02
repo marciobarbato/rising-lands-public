@@ -187,6 +187,10 @@ pub fn resources(m: &MemoriaJogo, p: u32, food: u32, stone: u32, parts: u32) -> 
         && stone & 65535 <= m.w(a + 18)?
         && parts & 65535 <= m.w(a + 2)?)
 }
+/// MineGetCapacite(MineGetIndice(cell)) for the mine under the cursor.
+/// Port deviation (RL-MINE-021): MONDE20 draws 21 mines and its table holds 20.
+/// For the one left out, (170,108), the original reads past its own image; here
+/// it holds nothing, which is also what a builder gets from it (MineRecolte 0).
 pub fn mine_capacity(m: &MemoriaJogo, c: u32) -> Result<u32> {
     for i in 0..20 {
         let r = 0x509954 + 4 * i;
@@ -195,7 +199,7 @@ pub fn mine_capacity(m: &MemoriaJogo, c: u32) -> Result<u32> {
             return crate::chain_queries::mine(m, i);
         }
     }
-    stop("MineGetCapacite invalid index", 0x475541)
+    Ok(0)
 }
 fn bag_has(m: &MemoriaJogo, a: u32, troop: bool) -> Result<bool> {
     for i in 0..m.w(a + 2)? {

@@ -247,6 +247,38 @@ pub fn operation(
         _ => crate::frame_raid::rule(m, address, a, player, index),
     }
 }
+/// RL-SITE-001 (user decision 2027-01-02): instructions of the AI's "build" task
+/// in RISING.RUL. ENTER sends the colonist into the new building. REPAIR, used
+/// by the original when the builder dies, has the "repair" task finish the site
+/// and then comes back for the colonist. GIVE_UP frees the colonist, drops the
+/// construction from the clan's count and fails, so that the clan plans again.
+const ENTER: u32 = 115;
+const REPAIR: u32 = 125;
+const GIVE_UP: u32 = 132;
+/// A construction (walls, gates and kind 17 aside) whose building counter has
+/// not reached the kind's full value. Training turns state 2 into 4 and then 5.
+pub(crate) fn unfinished(m: &MemoriaJogo, structure: u32) -> Result<bool> {
+    let r = crate::player::structure(structure & 65535);
+    let kind = m.u8(r + 8)?;
+    Ok(!matches!(kind, 9 | 12 | 17)
+        && matches!(m.u8(r + 5)?, 2 | 4 | 5)
+        && m.u16(r + 10)? < m.u16(0x495d90 + 52 * u32::from(kind))?)
+}
+/// Port deviation: a builder that flees ends the original's wait as one that has
+/// finished, and the colonist moves into the unfinished building for good.
+fn detour(m: &MemoriaJogo, pc: u32, address: u32, a: &[u32]) -> Result<Option<u32>> {
+    if pc != ENTER || address != 0x481e4f || a.is_empty() {
+        return Ok(None);
+    }
+    let state = m.u8(crate::player::structure(a[0] & 65535) + 5)?;
+    Ok(if matches!(state, 0 | 3) {
+        Some(GIVE_UP)
+    } else if unfinished(m, a[0])? {
+        Some(REPAIR)
+    } else {
+        None
+    })
+}
 pub fn solve(m: &mut MemoriaJogo, context: u32) -> Result<u32> {
     if !(CONTEXTS..=CONTEXTS + 64).contains(&context) || !(context - CONTEXTS).is_multiple_of(16) {
         return Err(error("iaSolver invalid context", 0x47d314));
@@ -304,6 +336,10 @@ pub fn solve(m: &mut MemoriaJogo, context: u32) -> Result<u32> {
                 result = get(m, index, 0x54)?;
             } else {
                 let a = arguments(m, index, format, m.u32(instruction.wrapping_add(16))?)?;
+                if let Some(next) = detour(m, pc, address, &a)? {
+                    put(m, index, 12, next)?;
+                    continue;
+                }
                 if address < 64 {
                     let child = new_task(m, address)?;
                     if child == u32::MAX {
@@ -336,8 +372,13 @@ pub fn solve(m: &mut MemoriaJogo, context: u32) -> Result<u32> {
                     put(m, index, 0x14 + 4 * result_slot, result)?;
                 }
             }
-            let destination =
+            let mut destination =
                 m.u32(instruction.wrapping_add(if result == u32::MAX { 12 } else { 8 }))?;
+            if pc == REPAIR && address == 2 && result == u32::MAX {
+                // RL-SITE-001: the original ends the task here and keeps the
+                // colonist and the construction count for the rest of the game.
+                destination = GIVE_UP;
+            }
             if destination <= 3 {
                 let parent = get(m, index, 4)?;
                 if [1, 2].contains(&destination) && parent != u32::MAX {
@@ -378,5 +419,42 @@ mod tests {
         assert_eq!(percent(9, 4), 200);
         assert_eq!(percent(3, 4), 0);
         assert_eq!(percent(0, 0), 0);
+    }
+
+    fn site(kind: u8, state: u8, counter: u16) -> MemoriaJogo {
+        let mut pool = vec![0; 276 * 8];
+        pool[276 * 7 + 5] = state;
+        pool[276 * 7 + 8] = kind;
+        pool[276 * 7 + 10..276 * 7 + 12].copy_from_slice(&counter.to_le_bytes());
+        let full = 400u16.to_le_bytes().to_vec();
+        MemoriaJogo::from_blocks([(0x49a0c8, pool), (0x495d90 + 52 * u32::from(kind), full)])
+            .unwrap()
+    }
+
+    #[test]
+    fn the_colonist_waits_for_an_unfinished_building() {
+        let next = |kind, state, counter| {
+            detour(&site(kind, state, counter), ENTER, 0x481e4f, &[7, 1]).unwrap()
+        };
+        assert_eq!(next(1, 2, 243), Some(REPAIR));
+        assert_eq!(next(1, 5, 400), None);
+        assert_eq!(next(1, 3, 243), Some(GIVE_UP));
+        assert_eq!(next(1, 0, 0), Some(GIVE_UP));
+        // The clan's first sanctuary (another instruction) stays as it was.
+        let m = site(2, 2, 243);
+        assert_eq!(detour(&m, 1032, 0x481e4f, &[7, 1]), Ok(None));
+    }
+
+    #[test]
+    fn an_occupied_site_is_still_unfinished() {
+        for state in [2, 4, 5] {
+            assert_eq!(unfinished(&site(1, state, 399), 7), Ok(true));
+            assert_eq!(unfinished(&site(1, state, 400), 7), Ok(false));
+        }
+        // Collapsing or gone; walls, gates and kind 17 have an owner from the start.
+        assert_eq!(unfinished(&site(1, 3, 10), 7), Ok(false));
+        for kind in [9, 12, 17] {
+            assert_eq!(unfinished(&site(kind, 2, 10), 7), Ok(false));
+        }
     }
 }

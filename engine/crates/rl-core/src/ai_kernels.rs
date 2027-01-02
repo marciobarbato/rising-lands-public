@@ -114,7 +114,8 @@ pub fn city(m: &mut MemoriaJogo, p: u32) -> Result<u32> {
         let a = 0x49a0c8 + 276 * s;
         if m.u8(a + 5)? != 0
             && u32::from(m.u8(a + 4)?) == p
-            && m.u16(a + 6)? != 0
+            // RL-SITE-001: a building the clan occupied before it was finished too.
+            && (m.u16(a + 6)? != 0 || frame_tasks::unfinished(m, s)?)
             && search(m, p, 2, &[s])? == u32::MAX
         {
             post(m, p, 2, &[s])?;

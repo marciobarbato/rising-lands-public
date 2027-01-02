@@ -1017,7 +1017,12 @@ pub fn work(m: &mut MemoriaJogo, u: u32) -> Result<u32> {
                     m.sw(r + 0xc0, 65535)?;
                     if c != 65535 {
                         let i = mine_index(m, c)?;
-                        let cap = crate::chain_queries::mine(m, i)?;
+                        // RL-MINE-021: a mine outside the table holds nothing.
+                        let cap = if i == 65535 {
+                            0
+                        } else {
+                            crate::chain_queries::mine(m, i)?
+                        };
                         if cap != 0 {
                             m.sb(r + 0x89, 0)?;
                             let f = dest(m, u, r, c)?;

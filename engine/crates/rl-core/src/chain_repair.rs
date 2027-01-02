@@ -72,7 +72,10 @@ fn repair_building(m: &mut MemoriaJogo, s: u32) -> Result<()> {
     let kind = m.b(r + 8)?;
     let limit = m.w(0x495d90 + 52 * kind)?;
     if m.w(r + 10)? >= limit {
-        m.sb(r + 5, 5)?;
+        // RL-SITE-001: an occupied site can be training (state 4); let it end.
+        if m.b(r + 5)? != 4 {
+            m.sb(r + 5, 5)?;
+        }
         m.sw(r + 10, limit)?;
         if kind == 17 {
             // 0x41cf59 path: BatimentHabitable (type 17: technology, +0x84 = 200).

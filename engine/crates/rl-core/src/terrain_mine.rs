@@ -54,6 +54,32 @@ pub fn lookup(m: &MemoriaJogo, cell: u32) -> Result<Option<Hover>> {
     }
     let message = text::get(m, 91)?;
     let index = mine_index(m, cell)?;
-    let capacity = mine_capacity(m, index)?;
+    // RL-MINE-021 (`player_orders::mine_capacity`): a mine outside the table.
+    let capacity = if index == 65535 {
+        0
+    } else {
+        mine_capacity(m, index)?
+    };
     Ok(Some(Hover { message, capacity }))
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::{player_orders::mine_capacity, MemoriaJogo};
+
+    #[test]
+    fn a_mine_outside_the_table_holds_nothing() {
+        // MONDE20: twenty records, and a twenty-first mine drawn at (170,108).
+        let mut table = vec![];
+        for k in 0..20u16 {
+            table.extend((0x1004 + 0x400 * k).to_le_bytes());
+            table.extend((100 + k).to_le_bytes());
+        }
+        let m = MemoriaJogo::from_blocks([(0x509954, table)]).unwrap();
+        for offset in [0, 1, 256, 257] {
+            assert_eq!(mine_capacity(&m, 0x1004 + offset), Ok(100));
+            assert_eq!(mine_capacity(&m, 0x1004 + 0x400 * 19 + offset), Ok(119));
+            assert_eq!(mine_capacity(&m, 108 * 256 + 170 + offset), Ok(0));
+        }
+    }
 }
